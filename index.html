@@ -7,12 +7,11 @@
 <style>
   body { margin:0; background:#05070f; color:#eee; font-family:Georgia,serif; text-align:center; padding:2em 1em; }
   h1 .y { opacity:.3; }
-  #frame { max-width:520px; height:65vh; margin:0 auto; overflow:hidden; touch-action:none; cursor:grab; border:1px solid #1d2640; }
-  #photo { width:100%; height:100%; object-fit:contain; transform-origin:0 0; filter:contrast(1.12) saturate(1.15); user-select:none; }
+  #frame { width:100%; max-width:520px; aspect-ratio:3/4; margin:0 auto; overflow:hidden; touch-action:none; cursor:grab; border:1px solid #1d2640; }
+  #photo { width:100%; height:100%; object-fit:cover; transform-origin:0 0; filter:contrast(1.12) saturate(1.15); user-select:none; }
   .updated { color:#6f86a8; font-size:.8em; margin-bottom:.4em; }
   #quote { max-width:520px; margin:1.5em auto; font-size:1.15em; line-height:1.6; }
   #typed { font-style:italic; white-space:pre-line; margin:0; }
-  #quote figcaption { margin-top:.8em; color:#6f86a8; font-size:.85em; }
   .soon { color:#ffd27a; font-size:1.2em; margin-top:2em; }
   #tally { font-family:ui-monospace,Menlo,monospace; font-size:.9em; letter-spacing:.4em; color:#6f86a8; }
 </style>
@@ -21,7 +20,7 @@
   <h1 aria-label="Your Pale Blue Dot"><span class="y">Y</span>our Pale Blue Dot</h1>
 
   <!-- 3D ELEMENT PLACEHOLDER: later, replace everything from here to END PLACEHOLDER -->
-  <div id="frame"><img id="photo" src="palebluedot.jpg" alt="Earth as a tiny dot in a band of sunlight, photographed by Voyager 1" draggable="false"></div>
+  <div id="frame"><img id="photo" src="palebluedot.jpg" alt="" draggable="false"></div>
   <!-- END PLACEHOLDER -->
 
   <p class="updated">Last updated December 16, 2026</p>
@@ -30,9 +29,8 @@
   <figure id="quote" hidden>
     <blockquote id="typed">
 <!-- QUOTE PLACEHOLDER: put the text on the line below this one -->
-***PASTE YOUR TEXT HERE***
+
     </blockquote>
-    <figcaption>— Carl Sagan (NASA Voyager 1, 1990)</figcaption>
   </figure>
 
   <p class="soon">Explore InfiniteSky (Coming soon)</p>
