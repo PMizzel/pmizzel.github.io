@@ -3,15 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Paul's Page</title>
+  <title>Your Pale Blue Dot</title>
   <style>
     body { background:#05070f; color:#eee; font-family:sans-serif; text-align:center; padding:4em 1em; }
     a { color:#ffd27a; font-size:1.3em; }
+    #tally { margin-top:4em; font-family:ui-monospace,Menlo,monospace; font-size:.9em; letter-spacing:.4em; color:#6f86a8; }
   </style>
 </head>
 <body>
   <h1>Welcome</h1>
   <p>Things I've built.</p>
   <a href="infinitesky/">Explore InfiniteSky</a>
+  <div id="tally" title="Visits">····</div>
+
+  <script data-goatcounter="https://yourpalebluedot.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+  <script>
+    fetch('https://yourpalebluedot.goatcounter.com/counter/TOTAL.json')
+      .then(r => r.ok ? r.json() : { count: '0' })
+      .then(d => {
+        document.getElementById('tally').textContent =
+          String(d.count).replace(/\D/g, '').padStart(4, '0');
+      })
+      .catch(() => {});
+  </script>
 </body>
 </html>
