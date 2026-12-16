@@ -1,31 +1,49 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Your Pale Blue Dot</title>
-  <style>
-    body { background:#05070f; color:#eee; font-family:sans-serif; text-align:center; padding:4em 1em; }
-    a { color:#ffd27a; font-size:1.3em; }
-    #tally { margin-top:4em; font-family:ui-monospace,Menlo,monospace; font-size:.9em; letter-spacing:.4em; color:#6f86a8; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Pale Blue Dot</title>
+<style>
+  body { margin:0; background:#05070f; color:#eee; font-family:Georgia,serif; text-align:center; padding:2em 1em; }
+  h1 .y { opacity:.3; }
+  #frame { max-width:520px; height:65vh; margin:0 auto; overflow:hidden; touch-action:none; cursor:grab; border:1px solid #1d2640; }
+  #photo { width:100%; height:100%; object-fit:contain; transform-origin:0 0; filter:contrast(1.12) saturate(1.15); user-select:none; }
+  .hint { color:#6f86a8; font-size:.8em; }
+  #quote { max-width:520px; margin:1.5em auto; font-size:1.15em; line-height:1.6; }
+  #typed { font-style:italic; white-space:pre-line; margin:0; }
+  #quote figcaption { margin-top:.8em; color:#6f86a8; font-size:.85em; }
+  a { color:#ffd27a; font-size:1.2em; }
+  #tally { margin-top:3em; font-family:ui-monospace,Menlo,monospace; font-size:.9em; letter-spacing:.4em; color:#6f86a8; }
+</style>
 </head>
 <body>
-  <h1>Welcome</h1>
-  <p>Things I've built.</p>
+  <h1 aria-label="Your Pale Blue Dot"><span class="y">Y</span>our Pale Blue Dot</h1>
+
+  <!-- 3D ELEMENT PLACEHOLDER: later, replace everything from here to END PLACEHOLDER -->
+  <div id="frame"><img id="photo" src="palebluedot.jpg" alt="Earth as a tiny dot in a band of sunlight, photographed by Voyager 1" draggable="false"></div>
+  <p class="hint">Scroll or pinch to zoom. Drag to look around. Double-click to reset.<br>Image: NASA/JPL-Caltech</p>
+  <!-- END PLACEHOLDER -->
+
+  <figure id="quote" hidden>
+    <blockquote id="typed">
+<!-- QUOTE PLACEHOLDER: put the text on the line below this one -->
+***PASTE YOUR TEXT HERE***
+    </blockquote>
+    <figcaption>— Carl Sagan (NASA Voyager 1, 1990)</figcaption>
+  </figure>
   <a href="infinitesky/">Explore InfiniteSky</a>
   <div id="tally" title="Visits">····</div>
 
-  <script data-goatcounter="https://yourpalebluedot.goatcounter.com/count"
-          async src="//gc.zgo.at/count.js"></script>
-  <script>
-    fetch('https://yourpalebluedot.goatcounter.com/counter/TOTAL.json')
-      .then(r => r.ok ? r.json() : { count: '0' })
-      .then(d => {
-        document.getElementById('tally').textContent =
-          String(d.count).replace(/\D/g, '').padStart(4, '0');
-      })
-      .catch(() => {});
-  </script>
-</body>
-</html>
+<script>
+  // Zoom and drag
+  const frame = document.getElementById('frame'), photo = document.getElementById('photo');
+  let s = 1, x = 0, y = 0, gap = 0;
+  const pts = new Map();
+  function draw() {
+    x = Math.min(0, Math.max(x, frame.clientWidth * (1 - s)));
+    y = Math.min(0, Math.max(y, frame.clientHeight * (1 - s)));
+    photo.style.transform = `translate(${x}px,${y}px) scale(${s})`;
+  }
+  function zoom(f, cx, cy) {
+    const r = frame.getBoundingClientRect(), px = cx - r.left, py = cy - r.top;
