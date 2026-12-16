@@ -9,12 +9,12 @@
   h1 .y { opacity:.3; }
   #frame { max-width:520px; height:65vh; margin:0 auto; overflow:hidden; touch-action:none; cursor:grab; border:1px solid #1d2640; }
   #photo { width:100%; height:100%; object-fit:contain; transform-origin:0 0; filter:contrast(1.12) saturate(1.15); user-select:none; }
-  .hint { color:#6f86a8; font-size:.8em; }
+  .updated { color:#6f86a8; font-size:.8em; margin-bottom:.4em; }
   #quote { max-width:520px; margin:1.5em auto; font-size:1.15em; line-height:1.6; }
   #typed { font-style:italic; white-space:pre-line; margin:0; }
   #quote figcaption { margin-top:.8em; color:#6f86a8; font-size:.85em; }
-  a { color:#ffd27a; font-size:1.2em; }
-  #tally { margin-top:3em; font-family:ui-monospace,Menlo,monospace; font-size:.9em; letter-spacing:.4em; color:#6f86a8; }
+  .soon { color:#ffd27a; font-size:1.2em; margin-top:2em; }
+  #tally { font-family:ui-monospace,Menlo,monospace; font-size:.9em; letter-spacing:.4em; color:#6f86a8; }
 </style>
 </head>
 <body>
@@ -22,8 +22,10 @@
 
   <!-- 3D ELEMENT PLACEHOLDER: later, replace everything from here to END PLACEHOLDER -->
   <div id="frame"><img id="photo" src="palebluedot.jpg" alt="Earth as a tiny dot in a band of sunlight, photographed by Voyager 1" draggable="false"></div>
-  <p class="hint">Scroll or pinch to zoom. Drag to look around. Double-click to reset.<br>Image: NASA/JPL-Caltech</p>
   <!-- END PLACEHOLDER -->
+
+  <p class="updated">Last updated December 16, 2026</p>
+  <div id="tally" title="Visits">····</div>
 
   <figure id="quote" hidden>
     <blockquote id="typed">
@@ -32,8 +34,8 @@
     </blockquote>
     <figcaption>— Carl Sagan (NASA Voyager 1, 1990)</figcaption>
   </figure>
-  <a href="infinitesky/">Explore InfiniteSky</a>
-  <div id="tally" title="Visits">····</div>
+
+  <p class="soon">Explore InfiniteSky (Coming soon)</p>
 
 <script>
   // Zoom and drag
@@ -47,3 +49,45 @@
   }
   function zoom(f, cx, cy) {
     const r = frame.getBoundingClientRect(), px = cx - r.left, py = cy - r.top;
+    const n = Math.min(12, Math.max(1, s * f));
+    x = px - (px - x) * n / s; y = py - (py - y) * n / s; s = n; draw();
+  }
+  frame.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * 0.002), e.clientX, e.clientY); }, { passive:false });
+  frame.addEventListener('pointerdown', e => { frame.setPointerCapture(e.pointerId); pts.set(e.pointerId, e); gap = 0; });
+  frame.addEventListener('pointermove', e => {
+    const old = pts.get(e.pointerId); if (!old) return;
+    pts.set(e.pointerId, e);
+    if (pts.size === 1) { x += e.clientX - old.clientX; y += e.clientY - old.clientY; draw(); }
+    else if (pts.size === 2) {
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+      if (gap) zoom(d / gap, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
+      gap = d;
+    }
+  });
+  ['pointerup','pointercancel'].forEach(t => frame.addEventListener(t, e => { pts.delete(e.pointerId); gap = 0; }));
+  frame.addEventListener('dblclick', () => { s = 1; x = y = 0; draw(); });
+
+  // Types out whatever is in the quote placeholder; hidden while empty
+  const out = document.getElementById('typed');
+  const words = out.textContent.trim();
+  if (words) {
+    document.getElementById('quote').hidden = false;
+    out.textContent = '';
+    let i = 0;
+    (function type() {
+      out.textContent = words.slice(0, ++i);
+      if (i < words.length) setTimeout(type, 40);
+    })();
+  }
+</script>
+
+<script data-goatcounter="https://yourpalebluedot.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+  fetch('https://yourpalebluedot.goatcounter.com/counter/TOTAL.json')
+    .then(r => r.ok ? r.json() : { count: '0' })
+    .then(d => { document.getElementById('tally').textContent = String(d.count).replace(/\D/g, '').padStart(4, '0'); })
+    .catch(() => {});
+</script>
+</body>
+</html>
