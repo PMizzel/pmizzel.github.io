@@ -26,6 +26,15 @@
   #back:hover,#back:focus-visible{border-color:rgba(232,194,113,.7);color:#fff;outline:none}
   #soon{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);padding:34px 0 26px;background:radial-gradient(ellipse 46% 60% at 50% 55%,rgba(3,5,10,.72),rgba(3,5,10,0) 100%);text-align:center;pointer-events:none;z-index:4;text-shadow:0 1px 12px rgba(0,0,0,.8),0 0 30px rgba(0,0,0,.6)}
   #soon b{display:block;font:300 clamp(22px,4.2vw,40px)/1.1 system-ui,'Segoe UI',sans-serif;letter-spacing:.34em;margin-right:-.34em;color:#F2F5FA}
+  /* ---- the hidden door: a password box, then the locked preview page in a frame ---- */
+  #tapZone{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:translateX(-50%);width:min(72vw,380px);height:86px;z-index:5;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  #gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(3,5,10,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  #gateForm{display:flex;gap:8px;align-items:center;padding:14px;max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:center}
+  #gatePw{font:16px system-ui,sans-serif;color:#F2F5FA;background:rgba(3,5,10,.7);border:1px solid rgba(130,150,185,.35);border-radius:7px;min-height:44px;padding:0 12px;width:min(62vw,240px);outline:none}
+  #gatePw:focus{border-color:rgba(232,194,113,.7)} #gateForm button{min-height:44px;padding:0 16px}
+  #gateMsg{flex-basis:100%;margin:2px 0 0;min-height:1.4em;text-align:center;color:#808B9D;font-size:12px}
+  #gateForm.no{animation:gateNo .35s} @keyframes gateNo{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  #secret{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:3;background:#03050A}
   #soon span{display:block;margin-top:10px;font:500 clamp(11px,1.5vw,13px) system-ui,'Segoe UI',sans-serif;letter-spacing:.42em;margin-right:-.42em;text-transform:uppercase;color:#E8C271}
 </style></head><body>
 <!-- BACK LINK: href is the address of the Pale Blue Dot page. "../" means "one folder up", which is right when this file lives at /infinitesky/index.html. -->
@@ -33,6 +42,8 @@
 <div id="soon"><b>INFINITESKY</b><span>Coming soon</span></div>
 <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;margin:0">InfiniteSky is coming soon. This preview needs JavaScript.</p></noscript>
 <canvas id="gl"></canvas>
+<div id="tapZone" aria-hidden="true"></div>
+<div id="gate" hidden><form id="gateForm" class="glass" autocomplete="off"><input id="gatePw" type="password" aria-label="Password" placeholder="Password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="submit">Enter</button><p id="gateMsg" aria-live="polite"></p></form></div>
 <div id="read" class="glass"><div><small>View spans</small><b id="vs"></b></div><div id="perf" hidden></div></div>
 <div id="card" class="glass" hidden>
   <h1>The cosmic web</h1>
@@ -1222,7 +1233,7 @@ var CosmicWeb = (function () {
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); fly = null; touched = true; pointer = { x: e.clientX, y: e.clientY }; const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY, z = clamp(dy, -240, 240) * (dy < 0 ? 0.0007 : 0.0011); if (z * pend < 0) pend = 0; pend = clamp(pend + z, -0.16, 0.3); }, { passive: false });
   function setOrbit(v) { orbit = v; ease = 0; $('bOrbit').classList.toggle('on', v); $('bOrbit').textContent = v ? 'Orbit on' : 'Orbit off'; dirty = 2; }
-  window.addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey) return; const k = e.key.toLowerCase(); if ('wasdqe'.includes(k) && k.length === 1 || k.startsWith('arrow') || k === 'shift') { if (k.startsWith('arrow')) e.preventDefault(); held.add(k); fly = null; touched = true; } if (e.key.toLowerCase() === 'p') $('perf').hidden = !$('perf').hidden; });
+  window.addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey) return; const k = e.key.toLowerCase(); if ('wasdqe'.includes(k) && k.length === 1 || k.startsWith('arrow') || k === 'shift') { if (k.startsWith('arrow')) e.preventDefault(); held.add(k); fly = null; touched = true; } if (e.key.toLowerCase() === 'f') $('perf').hidden = !$('perf').hidden; });
   window.addEventListener('keyup', (e) => held.delete(e.key.toLowerCase())); window.addEventListener('blur', () => held.clear());
   function spin(dt) { if (!orbit || ptrs.size || fly || moving) return; ease = Math.min(1, ease + dt / 1.5); cam.az += ORBIT * dt * ease * ease * (3 - 2 * ease); spun = true; }
   $('bOrbit').onclick = () => setOrbit(!orbit);
@@ -1231,7 +1242,9 @@ var CosmicWeb = (function () {
   window.addEventListener('resize', () => { dirty = 3; });
 
   let lastT = performance.now(), frameMs = 16.7, worst = 0, worstUp = 0, gen = 0, slow = 0, drawnAt = 0, spun = false;
+  let halted = false;
   function frame(now) {
+    if (halted) return;
     const gap = now - lastT; lastT = now; const dt = Math.min(0.05, gap / 1000); if (gap > worst && gen > 3) worst = gap; frameMs += (gap - frameMs) * 0.1; gen++;
     resize(); B = camBasis();
     { const fw = (held.has('w') || held.has('arrowup') ? 1 : 0) - (held.has('s') || held.has('arrowdown') ? 1 : 0), sd = (held.has('d') || held.has('arrowright') ? 1 : 0) - (held.has('a') || held.has('arrowleft') ? 1 : 0), ud = (held.has('e') ? 1 : 0) - (held.has('q') ? 1 : 0);
@@ -1261,7 +1274,43 @@ var CosmicWeb = (function () {
   cam.ls = clamp(cam.ls, lsMin(), lsMax());
   window.__LF = { dbg: () => CosmicWeb.dbg(), cam, status: () => CosmicWeb.status(), set: (o) => { if (o.target) cam.target = o.target; if (o.pointer !== undefined) pointer = o.pointer; if (o.L) cam.ls = lsFor(o.L); if (o.az != null) cam.az = o.az; if (o.el != null) cam.el = o.el; if (o.roman != null) roman = o.roman; if (o.orbit != null) setOrbit(o.orbit); dirty = 3; },
     zoom: (d, x, y) => zoomBy(d, x, y), proj: (p) => { B = camBasis(); const rel = sub(p, cam.target), z = dot(B.o, rel) - distMpc(), iz = -1 / z; return [W / 2 * (1 + dot(B.r, rel) * iz / (TANH * W / Hh)), Hh / 2 * (1 - dot(B.u, rel) * iz / TANH)]; }, hit: (x, y) => { B = camBasis(); const nx = x / canvas.clientWidth * 2 - 1, ny = 1 - y / canvas.clientHeight * 2, D = distMpc(); return add(cam.target, add(mul(B.r, nx * TANH * W / Hh * D), mul(B.u, ny * TANH * D))); }, only: (n) => { CosmicWeb.only = n; }, lum: () => { render(); gl.finish(); const px = new Uint8Array(W * Hh * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, W, Hh, gl.RGBA, gl.UNSIGNED_BYTE, px); let sum = 0, n = 0, b40 = 0, b20 = 0; for (let y = Math.floor(Hh * 0.16); y < Hh * 0.84; y += 2) for (let x = 0; x < W; x += 2) { const i = (y * W + x) * 4, m = Math.max(px[i], px[i + 1], px[i + 2]); sum += m; n++; if (m > 40) b40++; if (m > 20) b20++; } return { mean: +(sum / n).toFixed(2), p40: +(100 * b40 / n).toFixed(2), p20: +(100 * b20 / n).toFixed(2) }; }, longLy, levels: () => CosmicWeb.levels(longLy()), draw: () => { render(); gl.finish(); }, perf: () => ({ worstUp, initMs, quality }) };
+  window.__LF.halt = () => { if (halted) return; halted = true; try { CosmicWeb.dispose(); } catch (e) {} };
   requestAnimationFrame(frame);
+})();
+</script>
+<script>
+/* The hidden door. Press P then Space (or tap the INFINITESKY wordmark five times) for a password box.
+   The preview page is NOT in this file: it sits beside it, locked, in preview.json (AES-256-GCM; the key is made from the password
+   with PBKDF2-SHA256). The password is not stored anywhere on the site. To change the preview page, lock a new one with encrypt_preview.py. */
+(() => {
+  'use strict';
+  const FILE = 'preview.json', $ = (id) => document.getElementById(id), gate = $('gate'), form = $('gateForm'), pw = $('gatePw'), msg = $('gateMsg');
+  let busy = false, pAt = 0, taps = [];
+  const open = () => { if (!gate.hidden || $('secret')) return; msg.textContent = ''; pw.value = ''; gate.hidden = false; setTimeout(() => pw.focus(), 30); };
+  const close = () => { gate.hidden = true; pw.blur(); };
+  addEventListener('keydown', (e) => { if (!gate.hidden || $('secret') || e.metaKey || e.ctrlKey || e.altKey) return; const k = (e.key || '').toLowerCase();
+    if (k === 'p') pAt = performance.now(); else if ((e.code === 'Space' || k === ' ') && performance.now() - pAt < 1500) { e.preventDefault(); pAt = 0; open(); } }, true);
+  $('tapZone').addEventListener('pointerup', () => { const t = performance.now(); taps = taps.filter((x) => t - x < 2500); taps.push(t); if (taps.length >= 5) { taps = []; open(); } });
+  /* typing in the box must not fly the camera (W, A, S, D, E and Q are flight keys) */
+  for (const n of ['keydown', 'keyup', 'keypress']) pw.addEventListener(n, (e) => { e.stopPropagation(); if (n === 'keydown' && e.key === 'Escape') close(); });
+  gate.addEventListener('pointerdown', (e) => { if (e.target === gate) close(); });
+  const bytes = (s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+  async function unlock(word) {
+    if (!(window.crypto && crypto.subtle)) throw new Error('nocrypto');
+    const r = await fetch(FILE, { cache: 'no-store' }); if (!r.ok) throw new Error('missing'); const j = await r.json();
+    const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(word), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: bytes(j.salt), iterations: j.iter, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(j.iv) }, key, bytes(j.ct)));   /* a wrong password fails here */
+  }
+  function show(html) {
+    close(); if (window.__LF && window.__LF.halt) window.__LF.halt();
+    for (const id of ['gl', 'soon', 'read', 'tapZone', 'card', 'hand', 'bar']) { const el = $(id); if (el) el.style.display = 'none'; }
+    const f = document.createElement('iframe'); f.id = 'secret'; f.title = 'InfiniteSky preview'; f.setAttribute('allow', 'fullscreen'); f.srcdoc = html; document.body.appendChild(f); setTimeout(() => { try { f.focus(); } catch (e) {} }, 50);
+  }
+  form.addEventListener('submit', async (e) => { e.preventDefault(); if (busy) return; const word = pw.value.trim().toLowerCase(); if (!word) return; busy = true; msg.textContent = 'Checking…';
+    try { show(await unlock(word)); }
+    catch (err) { const m = err && err.message; msg.textContent = m === 'missing' ? 'Nothing here yet.' : m === 'nocrypto' ? 'This browser cannot open it.' : 'Not quite.'; form.classList.remove('no'); void form.offsetWidth; form.classList.add('no'); pw.select(); }
+    busy = false; });
 })();
 </script>
 <script>
