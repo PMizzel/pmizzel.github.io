@@ -1,0 +1,1270 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>InfiniteSky · Coming soon</title>
+<meta name="claude:search" content="InfiniteSky coming-soon page: a slowly orbiting, generated picture of the cosmic web, where every point of light is a galaxy. Drag to turn, scroll or pinch to move in. A back button returns to Your Pale Blue Dot.">
+<meta name="description" content="InfiniteSky is coming soon. Until then, drift through the cosmic web: every point of light is a galaxy.">
+<meta name="theme-color" content="#03050A">
+<style>
+  *{box-sizing:border-box} html,body{height:100%;margin:0;overflow:hidden;background:#03050A;color:#DCE2EC;font:13px/1.45 system-ui,'Segoe UI',sans-serif;color-scheme:dark}
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='25'%20height='25'%20viewBox='0%200%2025%2025'%20fill='none'%3E%3Cpath%20d='M12.5%202.5v7M12.5%2015.5v7M2.5%2012.5h7M15.5%2012.5h7'%20stroke='black'%20stroke-opacity='.6'%20stroke-width='3'/%3E%3Cpath%20d='M12.5%202.5v7M12.5%2015.5v7M2.5%2012.5h7M15.5%2012.5h7'%20stroke='%23EAF0FA'%20stroke-width='1'/%3E%3C/svg%3E")%2012%2012,%20crosshair}
+  .glass{background:rgba(9,13,21,.74);border:1px solid rgba(130,150,185,.17);border-radius:10px}
+  [hidden]{display:none!important}
+  #bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:none}
+  button{font:500 12.5px system-ui,sans-serif;color:#DCE2EC;background:rgba(9,13,21,.8);border:1px solid rgba(130,150,185,.25);border-radius:7px;padding:7px 11px;cursor:pointer;pointer-events:auto}
+  button.on{border-color:#E8C271;color:#E8C271}
+  #read{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));padding:8px 12px;font-variant-numeric:tabular-nums;pointer-events:none}
+  #read b{font-weight:600} #read small{color:#808B9D;margin-right:6px}
+  #card{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));width:min(320px,calc(100% - 20px));max-height:60%;overflow:auto;padding:12px 14px}
+  #card h1{font-size:15px;margin:0 0 6px} #card p{margin:0 0 8px;color:#B7C0D0} #card .note{color:#808B9D;font-size:12px}
+  #hand{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);text-align:center;max-width:calc(100% - 20px)}
+  #hand button{background:#E8C271;color:#1B1408;border-color:#E8C271;font-size:13.5px;padding:9px 16px}
+  #state{margin-top:6px;font:11px ui-monospace,Menlo,monospace;color:#808B9D;user-select:text;word-break:break-all}
+  #bar{align-items:center}
+  [hidden]{display:none!important}
+  @media (max-width:640px){#card{top:auto;bottom:110px;right:10px;max-height:45%} button{padding:8px 9px}}
+  /* ---- Your Pale Blue Dot site additions ---- */
+  #back{position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));min-height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;color:#DCE2EC;text-decoration:none;font:500 13px system-ui,'Segoe UI',sans-serif;z-index:5}
+  #back:hover,#back:focus-visible{border-color:rgba(232,194,113,.7);color:#fff;outline:none}
+  #soon{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);padding:34px 0 26px;background:radial-gradient(ellipse 46% 60% at 50% 55%,rgba(3,5,10,.72),rgba(3,5,10,0) 100%);text-align:center;pointer-events:none;z-index:4;text-shadow:0 1px 12px rgba(0,0,0,.8),0 0 30px rgba(0,0,0,.6)}
+  #soon b{display:block;font:300 clamp(22px,4.2vw,40px)/1.1 system-ui,'Segoe UI',sans-serif;letter-spacing:.34em;margin-right:-.34em;color:#F2F5FA}
+  #soon span{display:block;margin-top:10px;font:500 clamp(11px,1.5vw,13px) system-ui,'Segoe UI',sans-serif;letter-spacing:.42em;margin-right:-.42em;text-transform:uppercase;color:#E8C271}
+</style></head><body>
+<!-- BACK LINK: href is the address of the Pale Blue Dot page. "../" means "one folder up", which is right when this file lives at /infinitesky/index.html. -->
+<a id="back" class="glass" href="../" aria-label="Back to Your Pale Blue Dot"><span aria-hidden="true">&#8592;</span> Your Pale Blue Dot</a>
+<div id="soon"><b>INFINITESKY</b><span>Coming soon</span></div>
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;margin:0">InfiniteSky is coming soon. This preview needs JavaScript.</p></noscript>
+<canvas id="gl"></canvas>
+<div id="read" class="glass"><div><small>View spans</small><b id="vs"></b></div><div id="perf" hidden></div></div>
+<div id="card" class="glass" hidden>
+  <h1>The cosmic web</h1>
+  <p>Matter collects into filaments and clusters around huge empty voids. This is a generated picture, not a map.</p>
+  <p>The view starts about 2 billion light-years across, the widest it goes. The web is one cube about 3.3 billion light-years wide, built once and then repeated without end with its edges blended, so you can fly in any direction for as long as you like. It is a random, roughly uniform pattern, not a map.</p>
+  <p class="note">Drag to orbit. Scroll or pinch to move toward the cursor, and double-click or double-tap to glide there. The view rests at about 550 million light-years across: you can push in closer, to 300 million, but it draws you back out. W and S zoom, A D Q E slide, Shift is faster. Space pauses the orbit.</p>
+</div>
+<div id="hand" hidden><button id="go">Continue in InfiniteSky</button><div id="state"></div></div>
+<div id="bar" hidden>
+  <button id="bOrbit" class="on" hidden>Orbit on</button><button id="bLook" hidden>Natural</button><button id="bInfo" hidden>Info</button>
+</div>
+<script id="src-system-gen">
+/*!
+ * web-gen.js — The cosmic web, and everything between a galaxy cluster and a single star, for InfiniteSky
+ * ---------------------------------------------------------------------------------------------------------
+ * Third generator in the family (galaxy-gen.js → galaxies, system-gen.js → star systems).
+ * Seed in → structure out. Deterministic: the same place always holds the same things.
+ *
+ * The scale ladder this module fills
+ *   10²⁶ m  superclusters and great voids (the 300-Mpc web)
+ *   10²⁴ m  walls, filaments and galaxy clusters (the 40-Mpc web)
+ *   10²³ m  galaxy groups strung along filaments (the 7-Mpc web)
+ *   10²¹ m  around one galaxy: satellites, globular clusters, stellar halo, tidal streams, black-hole jets
+ *   10²⁰ m  inside a galaxy: star-forming nebulae, dark clouds, star clusters, supernova remnants
+ *   10¹⁷ m  one nebula or star cluster, in 3D, with its own stars
+ *
+ * v2: the web is made the way matter makes it. A kinematic Voronoi model sweeps evenly spread particles off void centres onto
+ * walls, along walls into filaments and down filaments into nodes, with a finer foam inside, beaded halos along filaments and a
+ * smooth warp that bends the straight edges. The same model runs in JavaScript and, bit-for-bit on its skeleton, on the GPU.
+ *
+ * API (all positions in the units named; "home" coordinates put the Milky Way at the origin)
+ *   WebGen.gpu(gl)                      GPU generator (WebGL 1): .gen(x, y, z, size, { salt, growth, size, rows, lean }) settles a box of matter;
+ *                                       .into(target, x, y, z, size, opt) settles it into a render target and leaves it on the GPU (growth > 1: the far future)
+ *   WebGen.particles(x, y, z, c, n, seed, growth)   the same on the CPU: Float32Array of [x, y, z, stage] (box-relative)
+ *   WebGen.rhoBox(x, y, z, c, lvl)      fast density sampler for one box → f(x, y, z) (box-relative), used to place galaxies
+ *   WebGen.rho(x, y, z, lvl)            web density at a point (Mpc). lvl 0 galaxies · 1 no group clumping · 2 superclusters only
+ *   WebGen.meanRho[lvl]                 mean density per level (normalise counts with it)
+ *   WebGen.environment(x, y, z)         { kind: 'void'|'wall'|'filament'|'node', wall, filament, node, supercluster }
+ *   WebGen.clustersIn(i, j, k)          galaxy clusters & rich groups at web nodes inside one 40-Mpc cell
+ *   WebGen.clustersNear(p, R)           … within R Mpc of p (cached per cell)
+ *   WebGen.groupsNear(p, R)             loose & compact groups along filaments (7-Mpc web)
+ *   WebGen.superclustersNear(p, R)      superclusters (nodes of the 300-Mpc web)
+ *   WebGen.voidsNear(p, R)              voids (cells of the 40-Mpc web)
+ *   WebGen.members(cluster, n)          member galaxies: { pos (Mpc), family, lum, seed }
+ *   WebGen.halo(galaxy)                 satellites, globular clusters, stellar halo, streams, AGN  (kpc, galaxy frame)
+ *   WebGen.interior(galaxy, pts?)       nebulae, dark clouds, star clusters, remnants inside a galaxy (kpc, galaxy frame)
+ *   WebGen.nebula(seed, type, sizePc)   one nebula → WebGen.nebulaPoints(neb, n) gives a 3D particle cloud (pc)
+ *   WebGen.nebulaSteps(neb, n)          the same cloud as a generator, to spread the work over animation frames
+ *   WebGen.starCluster(seed, type, r)   open or globular cluster → WebGen.clusterStars(sc, n) gives its stars (pc, L☉)
+ *   WebGen.describe(obj)                one paragraph for an info panel
+ *
+ * `galaxy` is a GalaxyGen descriptor. interior() uses GalaxyGen.points tags when GalaxyGen is loaded.
+ * Works as a browser global (window.WebGen), CommonJS, or ES module.
+ */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.WebGen = api;
+})(typeof window !== 'undefined' ? window : typeof self !== 'undefined' ? self : (typeof globalThis !== 'undefined' ? globalThis : null), function (root) {
+  'use strict';
+
+  // ───────────────────────────── Hashing, RNG ─────────────────────────────
+  const TAU = Math.PI * 2, DEG = Math.PI / 180;
+  function hash(a, b, c, d) {
+    let h = Math.imul(a | 0, 0x27d4eb2d) ^ Math.imul((b | 0) + 0x632be5ab, 0x165667b1) ^ Math.imul((c | 0) - 0x61c88647, 0x9e3779b1) ^ Math.imul((d | 0) + 0x3c6ef372, 0x85ebca77);
+    h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); h ^= h >>> 15; return h >>> 0;
+  }
+  function mulberry(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function makeRng(seed) {
+    const r = mulberry(seed);
+    r.range = (a, b) => a + (b - a) * r(); r.int = (a, b) => Math.floor(a + (b - a + 1) * r()); r.pick = (arr) => arr[Math.floor(r() * arr.length)];
+    r.chance = (p) => r() < p; r.gauss = () => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(TAU * r()); r.logn = (m, s) => m * Math.exp(r.gauss() * s);
+    r.dir = () => { const u = r() * 2 - 1, p = r() * TAU, s = Math.sqrt(1 - u * u); return [s * Math.cos(p), s * Math.sin(p), u]; };
+    r.poisson = (lam) => { if (lam <= 0) return 0; if (lam > 30) return Math.max(0, Math.round(lam + Math.sqrt(lam) * r.gauss())); const L = Math.exp(-lam); let k = 0, p = 1; do { k++; p *= r(); } while (p > L); return k - 1; };
+    return r;
+  }
+  const clamp = (x, a, b) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+  const len = (a) => Math.hypot(a[0], a[1], a[2]), sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+  const norm = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  // value noise + fbm (for nebula turbulence)
+  function h3(x, y, z, s) { let n = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2147483647) ^ Math.imul(s, 1103515245); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }
+  function vnoise(x, y, z, s) {
+    const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf);
+    const a = h3(xi, yi, zi, s), b = h3(xi + 1, yi, zi, s), c = h3(xi, yi + 1, zi, s), d = h3(xi + 1, yi + 1, zi, s), e = h3(xi, yi, zi + 1, s), f = h3(xi + 1, yi, zi + 1, s), g = h3(xi, yi + 1, zi + 1, s), h = h3(xi + 1, yi + 1, zi + 1, s);
+    const x1 = a + (b - a) * u, x2 = c + (d - c) * u, x3 = e + (f - e) * u, x4 = g + (h - g) * u, y1 = x1 + (x2 - x1) * v, y2 = x3 + (x4 - x3) * v; return y1 + (y2 - y1) * w;
+  }
+  function fbm(x, y, z, s, oct) { let a = 0, f = 1, w = 0.5, t = 0; for (let i = 0; i < (oct || 5); i++) { a += vnoise(x * f, y * f, z * f, s + i * 31) * w; t += w; f *= 2.03; w *= 0.5; } return a / t; }
+
+  // ───────────────────────────── The web (Voronoi skeleton) ─────────────────────────────
+  // Voids are Voronoi cells, walls are faces, filaments are edges, clusters are vertices — at three nested scales.
+  const F4 = [0, 0, 0, 0];
+  const seedPos = (cx, cy, cz, s) => [cx + 0.1 + 0.8 * ph(cx, cy, cz, s), cy + 0.1 + 0.8 * ph(cx, cy, cz, s + 17), cz + 0.1 + 0.8 * ph(cx, cy, cz, s + 43)];
+  function vor(x, y, z, s) {
+    const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z); F4[0] = F4[1] = F4[2] = F4[3] = 1e9;
+    for (let dz = -1; dz <= 1; dz++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const cx = xi + dx, cy = yi + dy, cz = zi + dz;
+      const px = cx + 0.1 + 0.8 * ph(cx, cy, cz, s), py = cy + 0.1 + 0.8 * ph(cx, cy, cz, s + 17), pz = cz + 0.1 + 0.8 * ph(cx, cy, cz, s + 43);
+      const d = Math.sqrt((px - x) * (px - x) + (py - y) * (py - y) + (pz - z) * (pz - z));
+      if (d < F4[3]) { if (d < F4[2]) { if (d < F4[1]) { if (d < F4[0]) { F4[3] = F4[2]; F4[2] = F4[1]; F4[1] = F4[0]; F4[0] = d; } else { F4[3] = F4[2]; F4[2] = F4[1]; F4[1] = d; } } else { F4[3] = F4[2]; F4[2] = d; } } else F4[3] = d; }
+    }
+    return F4;
+  }
+  // A hash the GPU can reproduce bit-for-bit (mod-289 permutation polynomial; all intermediates are exact in float32),
+  // so the web the shader draws and the clusters, voids and galaxies placed here line up exactly.
+  const m289 = (x) => x - Math.floor(x / 289) * 289, perm = (x) => m289((x * 34 + 1) * x);
+  const ph = (x, y, z, s) => perm(perm(perm(m289(x) + s) + m289(y)) + m289(z)) / 289;
+  function pn(x, y, z, s) { const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z); let fx = x - ix, fy = y - iy, fz = z - iz; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); fz = fz * fz * (3 - 2 * fz);
+    const c = (a, b, d) => ph(ix + a, iy + b, iz + d, s), l = (a, b, t) => a + (b - a) * t;
+    return l(l(l(c(0, 0, 0), c(1, 0, 0), fx), l(c(0, 1, 0), c(1, 1, 0), fx), fy), l(l(c(0, 0, 1), c(1, 0, 1), fx), l(c(0, 1, 1), c(1, 1, 1), fx), fy), fz); }
+  const pfbm = (x, y, z, s) => (pn(x, y, z, s) * 4 + pn(x * 2.03, y * 2.03, z * 2.03, s + 31) * 2 + pn(x * 4.12, y * 4.12, z * 4.12, s + 62)) / 7;
+  const SC = { super: 300, web: 30, group: 10 }, SEED = { super: 5, web: 1, group: 9 };
+  // Voids come in many sizes: in some regions a share of the web's seeds are missing, so neighbouring cells swell into giant voids
+  const HK = new Int32Array(1 << 16).fill(0x7fffffff), HV = new Uint8Array(1 << 16);   // direct-mapped cache: does this cell hold a seed?
+  const hasSeed = (cx, cy, cz, s) => { if (s !== 1) return true; const key = ((cx & 1023) << 20) | ((cy & 1023) << 10) | (cz & 1023), slot = Math.imul(key, 2654435761) >>> 16;
+    if (HK[slot] === key) return HV[slot] === 1; const v = ph(cx, cy, cz, s + 97) >= thinAt(Math.floor((cx + 0.5) / 3), Math.floor((cy + 0.5) / 3), Math.floor((cz + 0.5) / 3)); HK[slot] = key; HV[slot] = v ? 1 : 0; return v; };
+  // The share of seeds missing varies smoothly between 3×3×3 blocks of cells (one noise value per block keeps the GPU fast)
+  const thinAt = (bx, by, bz) => 0.5 * Math.min(1, Math.max(0, (pn((bx + 0.5) * (2 / 3), (by + 0.5) * (2 / 3), (bz + 0.5) * (2 / 3), 11) - 0.32) / 0.4));
+  // ───────────────────────────── The web as matter flows it (v2) ─────────────────────────────
+  // A kinematic Voronoi model at two nested scales: matter starts evenly spread, is swept off void centres onto walls,
+  // slides along walls into filaments and runs along filaments into nodes. What is left in the voids and walls drains
+  // into a finer web of thin strands. A smooth 3D warp then bends the straight Voronoi edges into curving filaments.
+  // `growth` (0…1) is cosmic time: 0 is the nearly smooth early universe, 1 is today.
+  const KIN = { S1: SC.web, S2: SC.group, G1: 17, G2: 3.6, sW: 0.5, sF: 0.42, sN: 0.28, sF2: 0.25, warpA: 3.4, warpS: 28, wigA: 0.8, wigS: 6, stay: 0.1, beadF: 0.55, beadL: 3.5, beadK: 0.85, S3: 100, G3: 30 };
+  const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const NP = new Float64Array(12), ND = new Float64Array(4);
+  function near4(x, y, z, s) {                     // the four nearest Voronoi seeds (cell units), nearest first
+    const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z); ND[0] = ND[1] = ND[2] = ND[3] = 1e18;
+    for (let dz = -1; dz <= 1; dz++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const cx = xi + dx, cy = yi + dy, cz = zi + dz; if (!hasSeed(cx, cy, cz, s)) continue;
+      const px = cx + 0.1 + 0.8 * ph(cx, cy, cz, s), py = cy + 0.1 + 0.8 * ph(cx, cy, cz, s + 17), pz = cz + 0.1 + 0.8 * ph(cx, cy, cz, s + 43);
+      const d = (px - x) * (px - x) + (py - y) * (py - y) + (pz - z) * (pz - z); if (d >= ND[3]) continue;
+      let i = 3; while (i > 0 && ND[i - 1] > d) { ND[i] = ND[i - 1]; NP[i * 3] = NP[i * 3 - 3]; NP[i * 3 + 1] = NP[i * 3 - 2]; NP[i * 3 + 2] = NP[i * 3 - 1]; i--; }
+      ND[i] = d; NP[i * 3] = px; NP[i * 3 + 1] = py; NP[i * 3 + 2] = pz; }
+  }
+  const seedAt = (i) => [NP[i * 3], NP[i * 3 + 1], NP[i * 3 + 2]], same = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 1e-9;
+  function circ3(a, b, c) { const ab = sub(b, a), ac = sub(c, a), n = cross(ab, ac), nn = dot3(n, n); if (nn < 1e-14) return null;
+    return add(a, mul(add(mul(cross(n, ab), dot3(ac, ac)), mul(cross(ac, n), dot3(ab, ab))), 1 / (2 * nn))); }
+  // Move one point (cell units) along void → wall → filament → node, spending a travel budget G; returns where it stopped
+  function collapse(u, s, G) {
+    near4(u[0], u[1], u[2], s); const a = seedAt(0), b = seedAt(1), n = norm(sub(b, a)), dw = dot3(sub(u, mul(add(a, b), 0.5)), n), aw = Math.abs(dw);
+    if (aw >= G) return { u: sub(u, mul(n, (dw < 0 ? -1 : 1) * G)), stage: 0, n };
+    const p = sub(u, mul(n, dw)); let rem = G - aw;
+    near4(p[0], p[1], p[2], s); const s0 = seedAt(0), s1 = seedAt(1);
+    if (!((same(s0, a) && same(s1, b)) || (same(s0, b) && same(s1, a)))) return { u: p, stage: 1, n };
+    const c = seedAt(2), C = circ3(a, b, c); if (!C) return { u: p, stage: 1, n };
+    const fd = norm(cross(sub(b, a), sub(c, a))), f = add(C, mul(fd, dot3(sub(p, C), fd))), df = len(sub(p, f));
+    if (df >= rem) return { u: add(p, mul(sub(f, p), rem / Math.max(df, 1e-12))), stage: 1, n };
+    const fsg = Math.abs(fd[0]) > 0.5 ? Math.sign(fd[0]) : Math.abs(fd[1]) > 0.5 ? Math.sign(fd[1]) : Math.sign(fd[2]), fil = { C, fd: mul(fd, fsg) };
+    rem -= df; near4(f[0], f[1], f[2], s);
+    const abc = [a, b, c], inABC = (q) => abc.some((z) => same(z, q));
+    if (!(inABC(seedAt(0)) && inABC(seedAt(1)) && inABC(seedAt(2)))) return { u: p, stage: 1, n };
+    const V = circumcentre(a, b, c, seedAt(3)); if (!V) return { u: f, stage: 2, n, fil };
+    const dn = len(sub(V, f)); if (dn >= rem) return { u: add(f, mul(sub(V, f), rem / Math.max(dn, 1e-12))), stage: 2, n, fil };
+    return { u: V, stage: 3, n };
+  }
+  const warpVec = (x, k) => { const s = 1 / KIN.warpS, a = KIN.warpA * 4.4 * (k == null ? 1 : k), t = 1 / KIN.wigS, b = KIN.wigA * 4.4 * (k == null ? 1 : k);   // a broad bend plus a fine wiggle
+    return [(pfbm(x[0] * s, x[1] * s, x[2] * s, 21) - 0.5) * a + (pn(x[0] * t, x[1] * t, x[2] * t, 41) - 0.5) * b, (pfbm(x[0] * s, x[1] * s, x[2] * s, 23) - 0.5) * a + (pn(x[0] * t, x[1] * t, x[2] * t, 43) - 0.5) * b, (pfbm(x[0] * s, x[1] * s, x[2] * s, 27) - 0.5) * a + (pn(x[0] * t, x[1] * t, x[2] * t, 47) - 0.5) * b]; };
+  const superK = (x) => { const f = vor(x[0] / 300, x[1] / 300, x[2] / 300, 5); return 0.55 + 0.9 * Math.exp(-(f[2] - f[0]) / 0.25); };
+  // One particle of matter: raw (skeleton-space) Mpc in → [x, y, z, stage] raw Mpc out, warped. stage: 0 void · 0.5 void strand · 1 wall · 1.5 wall strand · 2 filament · 3 node
+  function settle(q, r, growth) {
+    const K = KIN, gr = growth == null ? 1 : growth, A = r() < K.stay ? { u: [q[0] / K.S1, q[1] / K.S1, q[2] / K.S1], stage: 0 } : collapse([q[0] / K.S1, q[1] / K.S1, q[2] / K.S1], SEED.web, gr * K.G1 / K.S1);   // a few stay behind: the faint haze of the voids
+    let x = mul(A.u, K.S1), st = A.stage, bead = false;
+    if (st === 2 && A.fil && r() < K.beadF) {   // beads: matter along a filament gathers into a string of small halos
+      const C = mul(A.fil.C, K.S1), fd = A.fil.fd, t = dot3(sub(x, C), fd), m = Math.floor(t / K.beadL), h = ph(m, Math.floor(C[0] * 3), Math.floor(C[1] * 3 + C[2] * 7), 5);
+      x = add(x, mul(fd, ((m + 0.5 + 0.5 * (h - 0.5)) * K.beadL - t) * K.beadK * gr)); bead = true; }
+    if (st < 2) { const B = collapse([x[0] / K.S2, x[1] / K.S2, x[2] / K.S2], SEED.group, gr * (st === 0 ? 1.1 : 1) * K.G2 / K.S2); let d = sub(mul(B.u, K.S2), x);   // what's left in the voids gathers into faint tendrils
+      if (st === 1) d = sub(d, mul(A.n, dot3(d, A.n)));                     // strands inside a wall stay in the wall
+      x = add(x, d); if (B.stage >= 2) st = st === 1 ? 1.5 : 0.5; }
+    const sg = st >= 3 ? 0 : st >= 2 ? K.sF * (bead ? 0.5 : 1) : st === 1.5 || st === 0.5 ? K.sF2 : st === 1 ? K.sW : 0;
+    if (st >= 3) x = add(x, mul(r.dir(), -K.sN * gr * (Math.log(1 - r() * 0.999) + Math.log(1 - r() * 0.999) + Math.log(1 - r() * 0.999))));   // a cuspy halo
+    else if (sg) x = add(x, mul(r.dir(), -sg * gr * Math.log(1 - r() * 0.995)));   // exponential profile: a crisp spine with a soft halo
+    return [...add(x, warpVec(x)), st];
+  }
+  // Matter particles for one box of space (home coordinates, Mpc): positions relative to the box corner + stage, 4 floats each.
+  // n source points are spread evenly; each survives with probability superK/1.45 (the 300-Mpc supercluster pattern), then settles.
+  function particles(ax, ay, az, c, n, seed, growth) {
+    const r = makeRng(seed), out = new Float32Array(n * 4); let k = 0;
+    for (let i = 0; i < n; i++) {
+      const q = [ax + r() * c + OFF[0], ay + r() * c + OFF[1], az + r() * c + OFF[2]]; if (r() * 1.45 > superK(q)) continue;
+      const p = settle(q, r, growth); out[k * 4] = p[0] - OFF[0] - ax; out[k * 4 + 1] = p[1] - OFF[1] - ay; out[k * 4 + 2] = p[2] - OFF[2] - az; out[k * 4 + 3] = p[3]; k++; }
+    return out.slice(0, k * 4);
+  }
+  // Distances (Mpc) from a skeleton-space point to the nearest wall, filament and node at one scale
+  function feat(p, S, s, tab) { const u = [p[0] / S, p[1] / S, p[2] / S]; if (tab) near4T(tab, u[0], u[1], u[2]); else near4(u[0], u[1], u[2], s); const a = seedAt(0), b = seedAt(1), c = seedAt(2), d = seedAt(3), n = norm(sub(b, a));
+    const dw = Math.abs(dot3(sub(u, mul(add(a, b), 0.5)), n)) * S, C = circ3(a, b, c), fd = norm(cross(sub(b, a), sub(c, a)));
+    const df = C ? len(sub(sub(u, C), mul(fd, dot3(sub(u, C), fd)))) * S : 99, V = circumcentre(a, b, c, d), dn = V ? len(sub(u, V)) * S : 99; return [dw, df, dn]; }
+  const unwarp = (raw) => { let p = sub(raw, warpVec(raw)); p = sub(raw, warpVec(p)); return sub(raw, warpVec(p)); };
+  // Smooth density of the same web (raw coordinates): galaxies are sampled from it, environments are judged by it
+  function webRaw(x, y, z, lvl) {
+    const raw = [x, y, z]; if (lvl >= 2) { const f = vor(x / 300, y / 300, z / 300, 5); return 0.012 + 0.35 * Math.exp(-(f[1] - f[0]) / 0.045) + 1.6 * Math.exp(-(f[2] - f[0]) / 0.08) + 2.4 * Math.exp(-(f[3] - f[0]) / 0.1); }
+    const p = unwarp(raw), [dw, df, dn] = feat(p, KIN.S1, SEED.web), g = (d, s) => Math.exp(-d * d / (2 * s * s));
+    let r = 0.12 + 2.2 * g(dw, 0.9) + 13 * g(df, 0.9) + 36 * Math.exp(-dn / 1.1);
+    if (lvl < 1) { const e = feat(p, KIN.S2, SEED.group); r += (0.25 + 0.75 * g(dw, 3)) * (2.2 * g(e[1], 0.6) + 5 * Math.exp(-e[2] / 0.7)); }
+    return r * superK(raw);
+  }
+  const meanRho = [0, 0, 0];
+  { const r = mulberry(77); for (let l = 0; l < 3; l++) { let s = 0; for (let i = 0; i < 3000; i++) s += webRaw(r() * 6000 - 3000, r() * 6000 - 3000, r() * 6000 - 3000, l); meanRho[l] = s / 3000; } }
+  // Shift the web so that home (the origin) sits on a filament rather than in a void
+  const OFF = (() => { const r = mulberry(1977), c = []; for (let i = 0; i < 3000; i++) { const p = [r() * 4000 - 2000, r() * 4000 - 2000, r() * 4000 - 2000]; c.push({ p, v: webRaw(p[0], p[1], p[2], 0) }); } c.sort((a, b) => b.v - a.v); return c[Math.floor(c.length * 0.07)].p; })();   // ~top 7 %: on a filament, not inside a cluster
+  const rho = (x, y, z, lvl) => webRaw(x + OFF[0], y + OFF[1], z + OFF[2], lvl || 0);
+  function environment(x, y, z) {
+    const raw = [x + OFF[0], y + OFF[1], z + OFF[2]], [dw, df, dn] = feat(unwarp(raw), KIN.S1, SEED.web), g = (d, s) => Math.exp(-d * d / (2 * s * s));
+    const wall = g(dw, 1.6), fil = g(df, 1.8), node = Math.exp(-dn / 2.2), sc = (superK(raw) - 0.55) / 0.9;
+    const kind = dn < 3 ? 'node' : df < 2.6 ? 'filament' : dw < 2.4 ? 'wall' : 'void';
+    return { kind, wall, filament: fil, node, supercluster: sc };
+  }
+
+  // ───────────────────────────── Cosmology: distance ↔ redshift ↔ age ↔ growth ─────────────────────────────
+  // Flat ΛCDM (H0 67.7, Ωm 0.31). Positions in this module are comoving Mpc, so a point d Mpc from home is seen as it was at
+  // redshift zOf(d); the web there has only grown to growthOf(d) of today's (linear growth factor, normalised to 1 now).
+  const COSMO = (() => {
+    const H0 = 67.7, Om = 0.31, OL = 1 - Om, DH = 299792.458 / H0, TH = 977.8 / H0, N = 4000, X1 = Math.log(1101), zs = new Float64Array(N + 1), dc = new Float64Array(N + 1), tl = new Float64Array(N + 1);
+    for (let i = 1; i <= N; i++) { const x0 = X1 * (i - 1) / N, x1 = X1 * i / N, zm = Math.exp((x0 + x1) / 2) - 1, dz = Math.exp(x1) - Math.exp(x0), E = Math.sqrt(Om * Math.pow(1 + zm, 3) + OL);
+      zs[i] = Math.exp(x1) - 1; dc[i] = dc[i - 1] + DH * dz / E; tl[i] = tl[i - 1] + TH * dz / ((1 + zm) * E); }
+    const at = (arr, key, v) => { let lo = 0, hi = N; if (v <= 0) return 0; if (v >= key[N]) return arr[N]; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (key[m] <= v) lo = m; else hi = m; } const f = (v - key[lo]) / (key[hi] - key[lo] || 1); return arr[lo] + (arr[hi] - arr[lo]) * f; };
+    const g = (a) => { const E2 = Om / (a * a * a) + OL, oma = Om / (a * a * a * E2), ola = OL / E2; return 2.5 * oma / (Math.pow(oma, 4 / 7) - ola + (1 + oma / 2) * (1 + ola / 70)); }, g1 = g(1);
+    const growthA = (a) => a * g(a) / g1;
+    return { horizonMpc: dc[N], zOf: (d) => at(zs, dc, d), distOf: (z) => at(dc, zs, z), lookbackGyr: (d) => at(tl, dc, d), ageGyr: 13.8, growthOf: (d) => growthA(1 / (1 + at(zs, dc, d))), growthA, zOfA: (a) => 1 / a - 1 };
+  })();
+
+  // ───────────────────────────── Fast density inside one box ─────────────────────────────
+  // rho() is exact but slow (it undoes the warp and searches the seed lattice every call). Inside one box the warp is smooth,
+  // so it is interpolated from a coarse grid; the seeds that can matter are read once into small tables; the supercluster
+  // factor is interpolated from the corners. Same field, ~20× faster: this is what galaxies are sampled from.
+  function seedTable(lo, hi, S, s) {
+    const i0 = Math.floor(lo[0] / S) - 1, j0 = Math.floor(lo[1] / S) - 1, k0 = Math.floor(lo[2] / S) - 1, ni = Math.floor(hi[0] / S) + 2 - i0, nj = Math.floor(hi[1] / S) + 2 - j0, nk = Math.floor(hi[2] / S) + 2 - k0;
+    const P = new Float64Array(ni * nj * nk * 3).fill(NaN);
+    for (let k = 0; k < nk; k++) for (let j = 0; j < nj; j++) for (let i = 0; i < ni; i++) { const cx = i0 + i, cy = j0 + j, cz = k0 + k; if (!hasSeed(cx, cy, cz, s)) continue;
+      const o = ((k * nj + j) * ni + i) * 3; P[o] = cx + 0.1 + 0.8 * ph(cx, cy, cz, s); P[o + 1] = cy + 0.1 + 0.8 * ph(cx, cy, cz, s + 17); P[o + 2] = cz + 0.1 + 0.8 * ph(cx, cy, cz, s + 43); }
+    return { i0, j0, k0, ni, nj, nk, P, s };
+  }
+  function near4T(T, x, y, z) {
+    const xi = Math.floor(x) - T.i0, yi = Math.floor(y) - T.j0, zi = Math.floor(z) - T.k0;
+    if (xi < 1 || yi < 1 || zi < 1 || xi > T.ni - 2 || yi > T.nj - 2 || zi > T.nk - 2) return near4(x, y, z, T.s);   // outside the table: fall back
+    ND[0] = ND[1] = ND[2] = ND[3] = 1e18; const P = T.P;
+    for (let dz = -1; dz <= 1; dz++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const o = (((zi + dz) * T.nj + yi + dy) * T.ni + xi + dx) * 3, px = P[o]; if (px !== px) continue; const py = P[o + 1], pz = P[o + 2];
+      const d = (px - x) * (px - x) + (py - y) * (py - y) + (pz - z) * (pz - z); if (d >= ND[3]) continue;
+      let i = 3; while (i > 0 && ND[i - 1] > d) { ND[i] = ND[i - 1]; NP[i * 3] = NP[i * 3 - 3]; NP[i * 3 + 1] = NP[i * 3 - 2]; NP[i * 3 + 2] = NP[i * 3 - 1]; i--; }
+      ND[i] = d; NP[i * 3] = px; NP[i * 3 + 1] = py; NP[i * 3 + 2] = pz; }
+  }
+  // rhoBox(ax, ay, az, c, lvl) → f(x, y, z) for 0 ≤ x, y, z ≤ c (box-relative home coordinates); f.dnMin ≈ closest node (Mpc)
+  function rhoBox(ax, ay, az, c, lvl) {
+    lvl = lvl || 0; const o = [ax + OFF[0], ay + OFF[1], az + OFF[2]];
+    if (lvl >= 2) { const f = (x, y, z) => webRaw(o[0] + x, o[1] + y, o[2] + z, 2); f.dnMin = 99; return f; }
+    const n = c <= 16 ? Math.max(2, Math.ceil(c / 2)) + 1 : 9, h = c / (n - 1), W = new Float64Array(n * n * n * 3), lo = [1e18, 1e18, 1e18], hi = [-1e18, -1e18, -1e18];
+    for (let k = 0; k < n; k++) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const raw = [o[0] + i * h, o[1] + j * h, o[2] + k * h], u = unwarp(raw), q = ((k * n + j) * n + i) * 3;
+      W[q] = raw[0] - u[0]; W[q + 1] = raw[1] - u[1]; W[q + 2] = raw[2] - u[2]; for (let a = 0; a < 3; a++) { if (u[a] < lo[a]) lo[a] = u[a]; if (u[a] > hi[a]) hi[a] = u[a]; } }
+    const T1 = seedTable(lo, hi, KIN.S1, SEED.web), T2 = lvl < 1 ? seedTable(lo, hi, KIN.S2, SEED.group) : null;
+    const SK = []; for (let k = 0; k < 2; k++) for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) SK.push(superK([o[0] + i * c, o[1] + j * c, o[2] + k * c]));
+    const g = (d, s) => Math.exp(-d * d / (2 * s * s));
+    const f = (x, y, z) => {
+      const fx = clamp(x / h, 0, n - 1.000001), fy = clamp(y / h, 0, n - 1.000001), fz = clamp(z / h, 0, n - 1.000001), i = Math.floor(fx), j = Math.floor(fy), k = Math.floor(fz), tx = fx - i, ty = fy - j, tz = fz - k;
+      const p = [o[0] + x, o[1] + y, o[2] + z];
+      for (let a = 0; a < 3; a++) { const at = (di, dj, dk) => W[(((k + dk) * n + j + dj) * n + i + di) * 3 + a];
+        p[a] -= lerp(lerp(lerp(at(0, 0, 0), at(1, 0, 0), tx), lerp(at(0, 1, 0), at(1, 1, 0), tx), ty), lerp(lerp(at(0, 0, 1), at(1, 0, 1), tx), lerp(at(0, 1, 1), at(1, 1, 1), tx), ty), tz); }
+      const [dw, df, dn] = feat(p, KIN.S1, SEED.web, T1); let r = 0.12 + 2.2 * g(dw, 0.9) + 13 * g(df, 0.9) + 36 * Math.exp(-dn / 1.1);
+      if (dn < f.dnMin) f.dnMin = dn;
+      if (T2) { const e = feat(p, KIN.S2, SEED.group, T2); r += (0.25 + 0.75 * g(dw, 3)) * (2.2 * g(e[1], 0.6) + 5 * Math.exp(-e[2] / 0.7)); }
+      const ux = x / c, uy = y / c, uz = z / c;
+      return r * lerp(lerp(lerp(SK[0], SK[1], ux), lerp(SK[2], SK[3], ux), uy), lerp(lerp(SK[4], SK[5], ux), lerp(SK[6], SK[7], ux), uy), uz);
+    };
+    f.dnMin = 99; f.skMax = Math.max(...SK); return f;
+  }
+
+  // ───────────────────────────── The same web on the GPU ─────────────────────────────
+  // A GLSL twin of settle(): one fragment = one particle. The seed hash is exact in float32, so the GPU's filaments and nodes sit
+  // exactly where clustersIn() / voidIn() put clusters and voids. Each particle is packed into one RGBA8 pixel:
+  // 10 bits per axis (relative to the box, with a margin for how far matter travels) + 2 bits of stage
+  // (0 void · 1 wall or void strand · 2 filament or wall strand · 3 node). Dead (rejected) particles are all-255.
+  const GPU_MARGIN = 32;
+  function glslGen(mrt) {
+    const K = KIN, f = (x) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
+    return `uniform vec3 uA; uniform float uC, uM, uGrowth, uDual; uniform vec3 uSalt; uniform vec3 uShift;
+const float S1 = ${f(K.S1)}, S2 = ${f(K.S2)}, G1 = ${f(K.G1)}, G2 = ${f(K.G2)}, SW = ${f(K.sW)}, SF = ${f(K.sF)}, SN = ${f(K.sN)}, SF2 = ${f(K.sF2)};
+const float S3 = ${f(K.S3)}, G3 = ${f(K.G3)};
+const float WA = ${f(K.warpA * 4.4)}, WS = ${f(K.warpS)}, GA = ${f(K.wigA * 4.4)}, GS = ${f(K.wigS)}, STAY = ${f(K.stay)}, BF = ${f(K.beadF)}, BL = ${f(K.beadL)}, BK = ${f(K.beadK)};
+float m289(float x) { float r = x - floor(x / 289.0) * 289.0; if (r >= 289.0) r -= 289.0; if (r < 0.0) r += 289.0; return r; }
+float perm(float x) { return m289((x * 34.0 + 1.0) * x); }
+float ph(vec3 c, float s) { return perm(perm(perm(m289(c.x) + s) + m289(c.y)) + m289(c.z)) / 289.0; }
+float pn(vec3 p, float s) { vec3 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f);
+  float a = ph(i, s), b = ph(i + vec3(1.0, 0.0, 0.0), s), c = ph(i + vec3(0.0, 1.0, 0.0), s), d = ph(i + vec3(1.0, 1.0, 0.0), s);
+  float e = ph(i + vec3(0.0, 0.0, 1.0), s), g = ph(i + vec3(1.0, 0.0, 1.0), s), h = ph(i + vec3(0.0, 1.0, 1.0), s), k = ph(i + vec3(1.0), s);
+  return mix(mix(mix(a, b, f.x), mix(c, d, f.x), f.y), mix(mix(e, g, f.x), mix(h, k, f.x), f.y), f.z); }
+float pfbm(vec3 p, float s) { return (pn(p, s) * 4.0 + pn(p * 2.03, s + 31.0) * 2.0 + pn(p * 4.12, s + 62.0)) / 7.0; }
+vec3 Q0, Q1, Q2, Q3; float D0, D1, D2, D3;
+float thinAt(vec3 b) { return 0.5 * clamp((pn((b + 0.5) * (2.0 / 3.0), 11.0) - 0.32) / 0.4, 0.0, 1.0); }
+void near4(vec3 x, float s, bool thin) {
+  vec3 xi = floor(x), b0 = floor((xi - 0.5) / 3.0); D0 = 1e18; D1 = 1e18; D2 = 1e18; D3 = 1e18; Q0 = Q1 = Q2 = Q3 = vec3(0.0);
+  float T0 = 0.0, T1 = 0.0, T2 = 0.0, T3 = 0.0, T4 = 0.0, T5 = 0.0, T6 = 0.0, T7 = 0.0;
+  if (thin) { T0 = thinAt(b0); T1 = thinAt(b0 + vec3(1.0, 0.0, 0.0)); T2 = thinAt(b0 + vec3(0.0, 1.0, 0.0)); T3 = thinAt(b0 + vec3(1.0, 1.0, 0.0));
+    T4 = thinAt(b0 + vec3(0.0, 0.0, 1.0)); T5 = thinAt(b0 + vec3(1.0, 0.0, 1.0)); T6 = thinAt(b0 + vec3(0.0, 1.0, 1.0)); T7 = thinAt(b0 + vec3(1.0)); }
+  for (int n = 0; n < 27; n++) { int nz = n / 9, ny = (n - nz * 9) / 3, nx = n - nz * 9 - ny * 3; vec3 c = xi + vec3(float(nx - 1), float(ny - 1), float(nz - 1));
+    if (thin) { vec3 bb = floor((c + 0.5) / 3.0) - b0; float th = mix(mix(mix(T0, T1, bb.x), mix(T2, T3, bb.x), bb.y), mix(mix(T4, T5, bb.x), mix(T6, T7, bb.x), bb.y), bb.z);
+      if (ph(c, s + 97.0) < th) continue; }
+    vec3 p = c + 0.1 + 0.8 * vec3(ph(c, s), ph(c, s + 17.0), ph(c, s + 43.0)), dd = p - x; float d = dot(dd, dd);
+    if (d < D3) { if (d < D2) { D3 = D2; Q3 = Q2; if (d < D1) { D2 = D1; Q2 = Q1; if (d < D0) { D1 = D0; Q1 = Q0; D0 = d; Q0 = p; } else { D1 = d; Q1 = p; } } else { D2 = d; Q2 = p; } } else { D3 = d; Q3 = p; } } }
+}
+bool same(vec3 a, vec3 b) { vec3 d = abs(a - b); return d.x + d.y + d.z < 1e-4; }
+vec3 cRes; float cStage; vec3 cN, cC, cF;
+void collapse(vec3 u, float s, float G, bool thin) {
+  near4(u, s, thin); vec3 a = Q0, b = Q1; cN = normalize(b - a); float dw = dot(u - (a + b) * 0.5, cN), aw = abs(dw);
+  if (aw >= G) { cRes = u - cN * (dw < 0.0 ? -G : G); cStage = 0.0; return; }
+  vec3 p = u - cN * dw; float rem = G - aw; cRes = p; cStage = 1.0;
+  near4(p, s, thin); if (!((same(Q0, a) && same(Q1, b)) || (same(Q0, b) && same(Q1, a)))) return;
+  vec3 c = Q2, ab = b - a, ac = c - a, nv = cross(ab, ac); float nn = dot(nv, nv); if (nn < 1e-10) return;
+  vec3 C = a + (cross(nv, ab) * dot(ac, ac) + cross(ac, nv) * dot(ab, ab)) / (2.0 * nn), fd = normalize(nv), f = C + fd * dot(p - C, fd); float df = length(p - f);
+  if (df >= rem) { cRes = p + (f - p) * (rem / max(df, 1e-12)); return; }
+  cC = C; cF = fd * (abs(fd.x) > 0.5 ? sign(fd.x) : abs(fd.y) > 0.5 ? sign(fd.y) : sign(fd.z));
+  rem -= df; near4(f, s, thin);
+  bool ok = (same(Q0, a) || same(Q0, b) || same(Q0, c)) && (same(Q1, a) || same(Q1, b) || same(Q1, c)) && (same(Q2, a) || same(Q2, b) || same(Q2, c)); if (!ok) return;
+  vec3 B = b - a, Cc = c - a, Dd = Q3 - a; float det = dot(B, cross(Cc, Dd)); cRes = f; cStage = 2.0; if (abs(det) < 1e-9) return;
+  vec3 V = a + (0.5 * dot(B, B) * cross(Cc, Dd) + 0.5 * dot(Cc, Cc) * cross(Dd, B) + 0.5 * dot(Dd, Dd) * cross(B, Cc)) / det; float dn = length(V - f);
+  if (dn >= rem) { cRes = f + (V - f) * (rem / max(dn, 1e-12)); return; }
+  cRes = V; cStage = 3.0;
+}
+float rk = 0.0; vec2 FC;
+vec4 h44(vec4 p) { p = fract(p * vec4(0.1031, 0.1030, 0.0973, 0.1099)); p += dot(p, p.wzxy + 33.33); return fract((p.xxyz + p.yzzw) * p.zywx); }
+float rnd() { rk += 1.0; vec4 h = h44(vec4(FC, rk, uSalt.x * 4093.0)); h = h44(h * 919.0 + vec4(uSalt.y * 977.0, rk * 1.618, uSalt.z * 613.0, FC.x * 0.37)); return h.x * 0.9999 + h.y * 0.0001; }
+vec3 rdir() { float u = rnd() * 2.0 - 1.0, a = rnd() * 6.2831853, s = sqrt(max(0.0, 1.0 - u * u)); return vec3(s * cos(a), s * sin(a), u); }
+float superK(vec3 x) { near4(x / 300.0, 5.0, false); return 0.55 + 0.9 * exp(-(sqrt(D2) - sqrt(D0)) / 0.25); }
+vec3 warpv(vec3 x) { vec3 a = x / WS, b = x / GS;
+  return (vec3(pfbm(a, 21.0), pfbm(a, 23.0), pfbm(a, 27.0)) - 0.5) * WA + (vec3(pn(b, 41.0), pn(b, 43.0), pn(b, 47.0)) - 0.5) * GA; }
+float par = 0.0;
+void emit(vec4 P, vec4 D) { ${mrt ? 'gl_FragData[0] = P; gl_FragData[1] = D;' : 'gl_FragColor = par > 0.5 ? D : P;'} }
+void main() {
+  // dual mode: two fragments share one particle (same seed); the left one writes its position, the right one its direction.
+  // mrt mode: one fragment writes both records to two textures (half the work).
+  FC = gl_FragCoord.xy; if (uDual > 0.5) { par = mod(floor(gl_FragCoord.x), 2.0); FC = vec2(floor(gl_FragCoord.x / 2.0) + 0.5, gl_FragCoord.y); }
+  vec3 q = uA + vec3(rnd(), rnd(), rnd()) * uC + uShift;
+  if (rnd() * 1.45 > superK(q)) { emit(vec4(1.0), vec4(1.0)); return; }
+  float gr = uGrowth, st; vec3 x, nA = vec3(0.0), dir = vec3(0.0); float dT = 0.0, dS = 0.0;   // dT: 0 none · 1 filament axis · 2 wall normal
+  bool bead = false;
+  if (rnd() < STAY) { x = q; st = 0.0; } else { collapse(q / S1, 1.0, gr * G1 / S1, true); x = cRes * S1; st = cStage; nA = cN;
+    if (st == 2.0) { dir = cF; dT = 1.0; dS = 1.0; } else if (st == 1.0) { dir = nA; dT = 2.0; dS = 1.0; }
+    rk = 8.0;   // fixed random slots from here on: the same particle draws the same numbers at every cosmic time, so frames interpolate
+    if (st == 2.0 && rnd() < BF) { vec3 C = cC * S1; float t = dot(x - C, cF), m = floor(t / BL), h = ph(vec3(m, floor(C.x * 3.0), floor(C.y * 3.0 + C.z * 7.0)), 5.0);
+      x += cF * (((m + 0.5 + 0.5 * (h - 0.5)) * BL - t) * BK * gr); bead = true; dS = 0.55; } }
+  if (st < 2.0) { collapse(x / S2, 9.0, gr * (st == 0.0 ? 1.1 : 1.0) * G2 / S2, false); vec3 d = cRes * S2 - x;
+    if (st == 1.0) d -= nA * dot(d, nA);
+    x += d; if (cStage >= 2.0) { st = st == 1.0 ? 1.5 : 0.5; if (cStage == 2.0) { dir = cF; dT = 1.0; dS = 0.25; } else { dT = 0.0; dS = 0.0; } } }   // fine strands: only a hint of direction, they are too sparse to read as threads
+  // the far future (growth > 1, artistic): whole clusters stream along a web ten times larger and pile into superclusters
+  if (gr > 1.0) { collapse(x / S3, 13.0, (gr - 1.0) * G3 / S3, false); x = cRes * S3; }
+  rk = 16.0;
+  if (st >= 3.0) x += rdir() * (-SN * gr * (log(1.0 - rnd() * 0.999) + log(1.0 - rnd() * 0.999) + log(1.0 - rnd() * 0.999)));
+  else { float sg = st >= 2.0 ? SF * (bead ? 0.5 : 1.0) : (st == 1.5 || st == 0.5) ? SF2 : st == 1.0 ? SW : 0.0; if (sg > 0.0) x += rdir() * (-sg * gr * log(1.0 - rnd() * 0.995)); }
+  x += warpv(x);
+  vec3 rel = (x - uShift - (uA - uM)) / (uC + 2.0 * uM);
+  if (any(lessThan(rel, vec3(0.0))) || any(greaterThanEqual(rel, vec3(1.0)))) { emit(vec4(1.0), vec4(1.0)); return; }
+  vec4 D = vec4(0.5, 0.5, 0.0, 0.0);   // direction record: hemisphere-folded axis in RG, strength in B, kind in A
+  if (dT > 0.5 && st < 3.0) { if (dir.z < 0.0) dir = -dir; D = vec4(dir.x * 0.5 + 0.5, dir.y * 0.5 + 0.5, dS, dT / 255.0); }
+  vec3 k = min(floor(rel * 1024.0), 1023.0); float cls = st < 0.25 ? 0.0 : st < 1.25 ? 1.0 : st < 2.5 ? 2.0 : 3.0;
+  float R = floor(k.x / 4.0), G = (k.x - R * 4.0) * 64.0 + floor(k.y / 16.0), B = (k.y - floor(k.y / 16.0) * 16.0) * 16.0 + floor(k.z / 64.0), A = (k.z - floor(k.z / 64.0) * 64.0) * 4.0 + cls;
+  emit(vec4(R, G, B, A) / 255.0, D);
+}`;
+  }
+  // WebGen.gpu(gl) → a generator that runs on the graphics card (WebGL 1). gen(ax, ay, az, c, opt) settles a box of matter
+  // (begin()/finish() split the same work across frames so the read-back never stalls):
+  //   opt.salt (any integer), opt.growth (0…1), opt.size (particles per side, default 64), opt.shift ([x,y,z] Mpc: another universe),
+  //   opt.dir (also record each particle's filament axis or wall normal — 8-byte records, twice the GPU work)
+  // returns { n, rec: Uint8Array(4n) packed records, pos: Float32Array(3n) box-relative home Mpc, cls: Uint8Array(n), c, margin }
+  function gpu(gl, opt) {
+    opt = opt || {};
+    const hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT); if (!hp || hp.precision < 23) return null;
+    const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error('web-gen GPU: ' + gl.getShaderInfoLog(o)); return o; };
+    const build = (mrt) => {
+      const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 aQ; void main(){ gl_Position = vec4(aQ, 0.0, 1.0); }'));
+      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, (mrt ? '#extension GL_EXT_draw_buffers : require\n' : '') + 'precision highp float;\n' + glslGen(mrt))); gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('web-gen GPU: ' + gl.getProgramInfoLog(prog));
+      const U = {}; for (const nm of ['uA', 'uC', 'uM', 'uGrowth', 'uSalt', 'uShift', 'uDual']) U[nm] = gl.getUniformLocation(prog, nm);
+      return { prog, U, aQ: gl.getAttribLocation(prog, 'aQ') };
+    };
+    const PD = build(false);
+    const DB = opt.mrt === false ? null : gl.getExtension('WEBGL_draw_buffers'); let PM = null;
+    if (DB) { try { PM = build(true); } catch (e) { PM = null; } }
+    const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const tex8 = (w, h) => { const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return tex; };
+    // A render target for one box of particles (side × rows). mrt: two textures (positions, directions); otherwise one double-wide texture.
+    function makeTarget(side, rows, mrt) {
+      const prev = gl.getParameter(gl.FRAMEBUFFER_BINDING), fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); let t;
+      if (mrt) { const tp = tex8(side, rows), td = tex8(side, rows);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, DB.COLOR_ATTACHMENT0_WEBGL, gl.TEXTURE_2D, tp, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, DB.COLOR_ATTACHMENT1_WEBGL, gl.TEXTURE_2D, td, 0);
+        DB.drawBuffersWEBGL([DB.COLOR_ATTACHMENT0_WEBGL, DB.COLOR_ATTACHMENT1_WEBGL]); t = { fb, texP: tp, texD: td, w: side, h: rows, side, rows, mrt: true }; }
+      else { const tx = tex8(side * 2, rows); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0); t = { fb, texP: tx, texD: tx, w: side * 2, h: rows, side, rows, mrt: false }; }
+      t.ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; gl.bindFramebuffer(gl.FRAMEBUFFER, prev); return t;
+    }
+    function freeTarget(t) { gl.deleteFramebuffer(t.fb); gl.deleteTexture(t.texP); if (t.texD !== t.texP) gl.deleteTexture(t.texD); }
+    let canMrt = !!PM; if (canMrt) { const t = makeTarget(4, 4, true); canMrt = t.ok; freeTarget(t); }
+    function run(P, fb, w, h, ax, ay, az, c, o, dual) {
+      const M = o.margin || GPU_MARGIN, sh2 = o.shift || [0, 0, 0];
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST); gl.useProgram(P.prog);
+      const sr = mulberry(((o.salt | 0) ^ 0x5bd1e995) >>> 0), U = P.U;
+      gl.uniform3f(U.uA, ax + OFF[0], ay + OFF[1], az + OFF[2]); gl.uniform1f(U.uC, c); gl.uniform1f(U.uM, M); gl.uniform1f(U.uGrowth, o.growth == null ? 1 : o.growth); gl.uniform1f(U.uDual, dual ? 1 : 0);
+      gl.uniform3f(U.uSalt, sr(), sr(), sr()); gl.uniform3f(U.uShift, sh2[0], sh2[1], sh2[2]);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad); for (let i = 0; i < 8; i++) gl.disableVertexAttribArray(i); gl.enableVertexAttribArray(P.aQ); gl.vertexAttribPointer(P.aQ, 2, gl.FLOAT, false, 8, 0);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return M;
+    }
+    // into(target, ax, ay, az, c, opt): settle a box straight into a render target and leave it on the GPU (no read-back).
+    // Returns { M, k }: unpack a record as (k10 + 0.5) · k − M, box-relative Mpc.
+    function into(t, ax, ay, az, c, o) {
+      o = o || {}; const prev = gl.getParameter(gl.FRAMEBUFFER_BINDING);
+      const M = run(t.mrt ? PM : PD, t.fb, t.w, t.h, ax, ay, az, c, o, !t.mrt); gl.bindFramebuffer(gl.FRAMEBUFFER, prev);
+      return { M, k: (c + 2 * M) / 1024 };
+    }
+    // Read-back path (kept for CPU-side users): gen() returns decoded particles
+    const pool = new Map();
+    const acquire = (w, h) => { const key = w + 'x' + h; let list = pool.get(key); if (!list) pool.set(key, list = []); let t = list.find((x) => !x.busy); if (t) { t.busy = true; return t; }
+      const tex = tex8(w, h), fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      t = { tex, fb, w, h, buf: new Uint8Array(w * h * 4), busy: true }; list.push(t); return t; };
+    let saved = null;
+    const save = () => { saved = { fb: gl.getParameter(gl.FRAMEBUFFER_BINDING), vp: gl.getParameter(gl.VIEWPORT), blend: gl.isEnabled(gl.BLEND), sc: gl.isEnabled(gl.SCISSOR_TEST) }; };
+    const restore = () => { const v = saved; gl.bindFramebuffer(gl.FRAMEBUFFER, v.fb); gl.viewport(v.vp[0], v.vp[1], v.vp[2], v.vp[3]); if (v.blend) gl.enable(gl.BLEND); if (v.sc) gl.enable(gl.SCISSOR_TEST); };
+    function begin(ax, ay, az, c, o) {
+      o = o || {}; const side = o.size || opt.size || 64, dual = !!o.dir, w = side * (dual ? 2 : 1), h = o.rows || side, t = acquire(w, h);
+      save(); const M = run(PD, t.fb, w, h, ax, ay, az, c, o, dual); gl.flush(); restore();
+      return { t, c, M, lean: !!o.lean, dual };
+    }
+    function finish(job) { const t = job.t; save(); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.UNSIGNED_BYTE, t.buf); restore(); t.busy = false; return decode(t.buf, job.c, job.M, job.lean, job.dual); }
+    const gen = (ax, ay, az, c, o) => finish(begin(ax, ay, az, c, o));
+    return { gen, begin, finish, into, makeTarget, freeTarget, mrt: canMrt, glsl: glslGen,
+      release: () => { gl.deleteProgram(PD.prog); if (PM) gl.deleteProgram(PM.prog); gl.deleteBuffer(quad); for (const l of pool.values()) for (const t of l) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); } pool.clear(); } };
+  }
+  // Unpack GPU records (dead ones dropped): positions relative to the box corner, in Mpc
+  // lean: only the packed records (4 bytes a particle, 8 with a direction record); unpack(rec, i, k, M, out, stride) → stage class
+  function decode(buf, c, M, lean, dual) {
+    const S = dual ? 2 : 1, N = (buf.length >> 2) / S, u32 = new Uint32Array(buf.buffer, buf.byteOffset, N * S); let n = 0; for (let i = 0; i < N; i++) if (u32[i * S] !== 0xffffffff) n++;
+    const rec = new Uint8Array(n * 4 * S), r32 = new Uint32Array(rec.buffer), k = (c + 2 * M) / 1024; let j = 0;
+    for (let i = 0; i < N; i++) if (u32[i * S] !== 0xffffffff) { r32[j++] = u32[i * S]; if (dual) r32[j++] = u32[i * S + 1]; }
+    if (lean) return { n, rec, c, margin: M, k, stride: 4 * S };
+    const pos = new Float32Array(n * 3), cls = new Uint8Array(n), o = [0, 0, 0]; for (let i = 0; i < n; i++) { cls[i] = unpack(rec, i, k, M, o, 4 * S); pos[i * 3] = o[0]; pos[i * 3 + 1] = o[1]; pos[i * 3 + 2] = o[2]; }
+    return { n, rec, pos, cls, c, margin: M, k, stride: 4 * S };
+  }
+  function unpack(rec, i, k, M, out, stride) { const b = i * (stride || 4), R = rec[b], G = rec[b + 1], B = rec[b + 2], A = rec[b + 3];
+    out[0] = (R * 4 + (G >> 6) + 0.5) * k - M; out[1] = (((G & 63) << 4 | B >> 4) + 0.5) * k - M; out[2] = (((B & 15) << 6 | A >> 2) + 0.5) * k - M; return A & 3; }
+  // Mean survival of source points (≈ mean superK / 1.45): turns particle counts into densities
+  const ACCEPT = (() => { const r = mulberry(4242); let s = 0; for (let i = 0; i < 2000; i++) s += Math.min(1, superK([r() * 6000 - 3000, r() * 6000 - 3000, r() * 6000 - 3000]) / 1.45); return s / 2000; })();
+
+  // Exact Voronoi vertices (where 4 cells meet) inside one lattice cell, found by sampling then solving for the circumcentre.
+  function nearest5(x, y, z, s) {
+    const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), best = [];
+    for (let dz = -1; dz <= 1; dz++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const cx = xi + dx, cy = yi + dy, cz = zi + dz; if (!hasSeed(cx, cy, cz, s)) continue; const p = seedPos(cx, cy, cz, s), d = (p[0] - x) ** 2 + (p[1] - y) ** 2 + (p[2] - z) ** 2;
+      if (best.length < 5 || d < best[4].d) { const e = { d, p, id: hash(cx, cy, cz, s) }; let i = best.length; best.push(e); while (i > 0 && best[i - 1].d > d) { best[i] = best[i - 1]; i--; } best[i] = e; if (best.length > 5) best.pop(); }
+    }
+    return best;
+  }
+  function det3(a, b, c) { return a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]); }
+  function circumcentre(a, b, c, d) {
+    const row = (q) => [2 * (q[0] - a[0]), 2 * (q[1] - a[1]), 2 * (q[2] - a[2])], rhs = (q) => q[0] * q[0] + q[1] * q[1] + q[2] * q[2] - a[0] * a[0] - a[1] * a[1] - a[2] * a[2];
+    const A = [row(b), row(c), row(d)], R = [rhs(b), rhs(c), rhs(d)], D = det3(A[0], A[1], A[2]); if (Math.abs(D) < 1e-12) return null;
+    const col = (k) => A.map((r, i) => r.map((v, j) => (j === k ? R[i] : v)));
+    const M0 = col(0), M1 = col(1), M2 = col(2);
+    return [det3(M0[0], M0[1], M0[2]) / D, det3(M1[0], M1[1], M1[2]) / D, det3(M2[0], M2[1], M2[2]) / D];
+  }
+  function vertices(ci, cj, ck, s, n) {
+    const seen = new Set(), out = [];
+    for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) for (let c = 0; c < n; c++) {
+      const nn = nearest5(ci + (a + 0.5) / n, cj + (b + 0.5) / n, ck + (c + 0.5) / n, s);
+      const ids = [nn[0].id, nn[1].id, nn[2].id, nn[3].id].sort((p, q) => p - q), key = ids.join(':'); if (seen.has(key)) continue; seen.add(key);
+      const v = circumcentre(nn[0].p, nn[1].p, nn[2].p, nn[3].p); if (!v || Math.floor(v[0]) !== ci || Math.floor(v[1]) !== cj || Math.floor(v[2]) !== ck) continue;
+      const m = nearest5(v[0], v[1], v[2], s), ids2 = [m[0].id, m[1].id, m[2].id, m[3].id].sort((p, q) => p - q);
+      if (ids2.join(':') !== key || m[4].d < m[3].d * (1 + 1e-6)) continue;
+      out.push({ v, id: hash(ids[0], ids[1], ids[2], ids[3] ^ s) });
+    }
+    return out;
+  }
+
+  // ───────────────────────────── Names ─────────────────────────────
+  const CONST = ['Andromeda', 'Antlia', 'Apus', 'Aquarius', 'Aquila', 'Ara', 'Aries', 'Auriga', 'Boötes', 'Caelum', 'Camelopardalis', 'Cancer', 'Canes Venatici', 'Canis Major', 'Capricornus', 'Carina', 'Cassiopeia', 'Centaurus', 'Cepheus', 'Cetus', 'Chamaeleon', 'Circinus', 'Columba', 'Coma Berenices', 'Corona Borealis', 'Corvus', 'Crater', 'Crux', 'Cygnus', 'Delphinus', 'Dorado', 'Draco', 'Eridanus', 'Fornax', 'Gemini', 'Grus', 'Hercules', 'Horologium', 'Hydra', 'Hydrus', 'Indus', 'Lacerta', 'Leo', 'Lepus', 'Libra', 'Lupus', 'Lynx', 'Lyra', 'Mensa', 'Microscopium', 'Monoceros', 'Norma', 'Octans', 'Ophiuchus', 'Orion', 'Pavo', 'Pegasus', 'Perseus', 'Phoenix', 'Pictor', 'Pisces', 'Puppis', 'Pyxis', 'Reticulum', 'Sagitta', 'Sagittarius', 'Scorpius', 'Sculptor', 'Scutum', 'Serpens', 'Sextans', 'Taurus', 'Telescopium', 'Triangulum', 'Tucana', 'Ursa Major', 'Ursa Minor', 'Vela', 'Virgo', 'Volans', 'Vulpecula'];
+  // The constellation a direction "falls in", as seen from home: a fixed, smooth partition of the sky into 81 patches.
+  const SKY = (() => { const r = mulberry(8801), pts = []; for (let i = 0; i < CONST.length; i++) { const u = r() * 2 - 1, p = r() * TAU, s = Math.sqrt(1 - u * u); pts.push([s * Math.cos(p), s * Math.sin(p), u]); } return pts; })();
+  function constellation(p) { const d = norm(p); let bi = 0, bd = -2; for (let i = 0; i < SKY.length; i++) { const k = d[0] * SKY[i][0] + d[1] * SKY[i][1] + d[2] * SKY[i][2]; if (k > bd) { bd = k; bi = i; } } return CONST[bi]; }
+  const NICK_A = ['Lantern', 'Heron', 'Ember', 'Velvet', 'Harp', 'Wishbone', 'Lotus', 'Kestrel', 'Fox Fur', 'Seahorse', 'Bubble', 'Owl', 'Flame', 'Running Hound', 'Cocoon', 'Pelican', 'Jellyfish', 'Wizard', 'Sail', 'Thistle', 'Ghost', 'Lighthouse', 'Moth', 'Tulip', 'Crown', 'Anvil', 'Spider', 'Comet', 'Lion', 'Phoenix', 'Coral', 'Bridle', 'Iris', 'Ribbon', 'Cinder', 'Lark', 'Halo', 'Dragon', 'Willow', 'Ember Rose'];
+  const nick = (r) => 'the ' + r.pick(NICK_A) + ' Nebula';
+
+  // ───────────────────────────── Clusters, groups, superclusters, voids ─────────────────────────────
+  const cache = new Map();
+  const cached = (key, fn) => { let v = cache.get(key); if (v === undefined) { v = fn(); cache.set(key, v); if (cache.size > 6000) cache.delete(cache.keys().next().value); } return v; };
+  const toHome = (v, scale) => { const r = [v[0] * scale, v[1] * scale, v[2] * scale], w = warpVec(r); return [r[0] + w[0] - OFF[0], r[1] + w[1] - OFF[1], r[2] + w[2] - OFF[2]]; };   // skeleton → bent, home-centred
+  const CL_K = 0.18, CL_P = 8.5;   // calibrated: median node ≈ a group of 14, ~5 % rich (≥ 250), richest ≈ 1,000–1,500 (Coma-like)
+  function clustersIn(i, j, k) {
+    return cached('c' + i + ',' + j + ',' + k, () => {
+      // cells are indexed in raw web coordinates (40 Mpc); results are returned in home coordinates
+      return vertices(i, j, k, SEED.web, 5).map(({ v, id }) => {
+        const pos = toHome(v, SC.web), r = makeRng(id); near4(v[0], v[1], v[2], SEED.web);
+        // a node gathers the matter of the voids around it: the wider the voids meeting there, the richer the cluster
+        const rc = Math.sqrt(ND[0]), sk = superK([v[0] * SC.web, v[1] * SC.web, v[2] * SC.web]);
+        const gr = API.lookback ? COSMO.growthOf(len(pos)) : 1, N = Math.round(clamp(CL_K * Math.pow(rc / 0.5, CL_P) * Math.pow(sk, 3) * r.logn(1, 0.5) * gr * gr, 3, 2500));   // seen far away, a node is younger and poorer
+        const kind = N >= 250 ? 'rich cluster' : N >= 60 ? 'cluster' : N >= 20 ? 'poor cluster' : 'group';
+        const M = 1e13 * Math.pow(N / 6, 1.1) * r.logn(1, 0.2), R200 = 1.6 * Math.cbrt(M / 1e15);  // Mpc
+        const kT = clamp(6.5 * Math.pow(M / 1e15, 0.6), 0.3, 15), cool = r.chance(0.45);
+        const name = kind === 'rich cluster' || kind === 'cluster' ? 'Abell ' + r.int(100, 4076) : kind === 'poor cluster' ? r.pick(['MKW ', 'AWM ', 'RXC J', 'WBL ']) + r.int(1, 999) : 'NGC ' + r.int(200, 7800) + ' Group';
+        return { kind, type: 'cluster', id, seed: id, name, pos, members: N, mass: M, radius: R200, kT: +kT.toFixed(1), coolCore: cool, bcgLum: clamp(2 + Math.log10(N) * 2.4 * r.range(0.8, 1.2), 2, 12), richness: N >= 300 ? (N >= 800 ? 3 : N >= 450 ? 2 : 1) : 0 };
+      });
+    });
+  }
+  function cellsNear(p, R, scale) { const q = [(p[0] + OFF[0]) / scale, (p[1] + OFF[1]) / scale, (p[2] + OFF[2]) / scale], rr = R / scale, out = [];
+    for (let i = Math.floor(q[0] - rr); i <= Math.floor(q[0] + rr); i++) for (let j = Math.floor(q[1] - rr); j <= Math.floor(q[1] + rr); j++) for (let k = Math.floor(q[2] - rr); k <= Math.floor(q[2] + rr); k++) {
+      const dx = Math.max(i - q[0], 0, q[0] - i - 1), dy = Math.max(j - q[1], 0, q[1] - j - 1), dz = Math.max(k - q[2], 0, q[2] - k - 1); if (dx * dx + dy * dy + dz * dz <= rr * rr) out.push([i, j, k]); }
+    return out; }
+  function clustersNear(p, R) { const out = []; for (const [i, j, k] of cellsNear(p, R, SC.web)) for (const c of clustersIn(i, j, k)) if (len(sub(c.pos, p)) <= R) out.push(c); return out; }
+  function groupsIn(i, j, k) {
+    return cached('g' + i + ',' + j + ',' + k, () => vertices(i, j, k, SEED.group, 4).map(({ v, id }) => {
+      const pos = toHome(v, SC.group), e = environment(pos[0], pos[1], pos[2]); if (e.filament + e.wall * 0.5 < 0.18 || e.node > 0.35) return null;
+      const r = makeRng(id), compact = r.chance(0.12), N = compact ? r.int(4, 7) : r.int(3, 30);
+      return { kind: compact ? 'compact group' : 'group', type: 'group', id, seed: id, name: compact ? 'HCG ' + r.int(1, 999) : r.pick(['LGG ', 'NGC ', 'UGC ']) + r.int(10, 9999) + (compact ? '' : ' Group'), pos, members: N, radius: compact ? r.range(0.04, 0.1) : r.range(0.25, 0.9), environment: e.kind };
+    }).filter(Boolean));
+  }
+  function groupsNear(p, R) { const out = []; for (const [i, j, k] of cellsNear(p, R, SC.group)) for (const g of groupsIn(i, j, k)) if (len(sub(g.pos, p)) <= R) out.push(g); return out; }
+  function superclustersIn(i, j, k) {
+    return cached('s' + i + ',' + j + ',' + k, () => vertices(i, j, k, SEED.super, 2).map(({ v, id }) => {
+      const pos = toHome(v, SC.super), r = makeRng(id), c1 = constellation(pos), c2 = constellation(add(pos, mul(r.dir(), 400)));
+      const shape = r.pick(['Supercluster', 'Supercluster', 'Wall', 'Great Wall', 'Filament', 'Complex', 'Sheet', 'Chain', 'Arc', 'Ridge', 'Strand', 'Reef']), num = r.int(1, 999);
+      const name = r.chance(0.3) ? 'SCl ' + num + ' · ' + c1 : c1 + (c2 !== c1 && r.chance(0.55) ? '–' + c2 : '') + ' ' + shape + (r.chance(0.45) ? ' ' + r.pick(['α', 'β', 'γ', 'δ', 'ε', 'North', 'South', 'Major', 'Minor']) : '');
+      return { kind: 'supercluster', type: 'supercluster', id, seed: id, name, pos, radius: r.range(60, 160), clusters: r.int(12, 140), galaxies: Math.round(r.logn(1.2e5, 0.5)) };
+    }));
+  }
+  function superclustersNear(p, R) { const out = []; for (const [i, j, k] of cellsNear(p, R, SC.super)) for (const s of superclustersIn(i, j, k)) if (len(sub(s.pos, p)) <= R) out.push(s); return out; }
+  function voidIn(i, j, k) {
+    return cached('v' + i + ',' + j + ',' + k, () => {
+        if (!hasSeed(i, j, k, SEED.web)) return null;
+        const s = seedPos(i, j, k, SEED.web); let dmin = 9;
+        for (let dz = -2; dz <= 2; dz++) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { if (!dx && !dy && !dz) continue; if (!hasSeed(i + dx, j + dy, k + dz, SEED.web)) continue; const q = seedPos(i + dx, j + dy, k + dz, SEED.web); dmin = Math.min(dmin, len(sub(q, s))); }
+        const id = hash(i, j, k, 4242), r = makeRng(id), pos = toHome(s, SC.web);
+        return { kind: 'void', type: 'void', id, seed: id, name: constellation(pos) + ' Void' + (r.chance(0.4) ? ' ' + r.pick(['North', 'South', 'East', 'West', 'Minor', 'Major']) : ''), pos, radius: dmin * 0.5 * SC.web, emptiness: +clamp(1 - webRaw(s[0] * SC.web, s[1] * SC.web, s[2] * SC.web, 1) / meanRho[1], 0, 0.99).toFixed(2) };
+      });
+  }
+  function voidsNear(p, R) { const out = []; for (const [i, j, k] of cellsNear(p, R, SC.web)) { const v = voidIn(i, j, k); if (v && len(sub(v.pos, p)) <= R) out.push(v); } return out; }
+  // Member galaxies of a cluster or group (beta-model profile, morphology–density relation)
+  function members(c, n) {
+    const r = makeRng(c.seed ^ 0x6b43a9b5), out = [], N = Math.min(n || c.members, c.members);
+    out.push({ pos: c.pos.slice(), family: 'elliptical', lum: c.bcgLum || 3, seed: c.seed, bcg: true });
+    for (let i = 1; i < N; i++) {
+      const x = Math.pow(r(), 0.55) * c.radius * 1.3, d = r.dir(), pos = add(c.pos, mul(d, x)), core = x / c.radius;
+      const pE = c.type === 'cluster' ? lerp(0.55, 0.15, clamp(core, 0, 1)) : 0.2, pS0 = c.type === 'cluster' ? lerp(0.3, 0.2, core) : 0.15, u = r();
+      const family = u < pE ? 'elliptical' : u < pE + pS0 ? 'lenticular' : r.chance(0.7) ? 'spiral' : r.chance(0.5) ? 'irregular' : 'dwarf';
+      out.push({ pos, family, lum: +(Math.exp(r.gauss() * 0.7) * (family === 'dwarf' ? 0.1 : family === 'irregular' ? 0.3 : 1)).toFixed(3), seed: hash(c.seed, i, 77, 91) });
+    }
+    return out;
+  }
+
+  // ───────────────────────────── Around a galaxy: halo, satellites, globulars, streams, AGN ─────────────────────────────
+  const GG = () => (root && root.GalaxyGen) || (typeof require === 'function' ? (() => { try { return require('./galaxy-gen.js'); } catch (e) { return null; } })() : null);
+  function diskNormal(g) { const i = (g.inclinationDeg || 0) * DEG, pa = (g.positionAngleDeg || 0) * DEG; let n = [Math.sin(pa) * Math.sin(i), -Math.cos(pa) * Math.sin(i), Math.cos(i)]; if (n[2] < 0) n = mul(n, -1); return n; }
+  function halo(g) {
+    const r = makeRng((g.seed ^ 0x2f6b81c3) >>> 0), L = g.luminosity || 1, R = g.sizeKpc, fam = g.family;
+    const giant = fam === 'elliptical' || fam === 'lenticular', dwarf = fam === 'dwarf';
+    const Rvir = clamp(R * 14 * Math.cbrt(L), 25, 900);                                   // kpc
+    // Satellites: dwarf spheroidals and irregulars, distributed out to the virial radius
+    const nSat = dwarf ? r.int(0, 1) : Math.round(clamp(r.logn((giant ? 30 : 14) * Math.sqrt(L), 0.4), 2, 90)), sats = [], G = GG();
+    for (let i = 0; i < nSat; i++) {
+      const d = r.dir(), x = Rvir * Math.pow(r.range(0.04, 1), 0.8), seed = hash(g.seed, i, 3301, 7);
+      const bigOne = i < 2 && !dwarf && r.chance(0.4), family = bigOne ? 'irregular' : 'dwarf';
+      let desc = null; if (G) { desc = G.fromSeed(seed, { family, noInteraction: true }); desc.sizeKpc = bigOne ? r.range(2.5, 5) : r.range(0.25, 1.6); desc.luminosity = bigOne ? r.range(0.04, 0.12) : r.range(0.001, 0.02); desc.name = (bigOne ? 'Cloud ' : 'Dwarf ') + 'of ' + (g.name || 'galaxy') + ' · ' + String.fromCharCode(65 + (i % 26)) + (i >= 26 ? Math.floor(i / 26) : ''); }
+      sats.push({ pos: mul(d, x), seed, family, desc, disrupting: x < Rvir * 0.12 && r.chance(0.5) });
+    }
+    // Globular clusters: specific frequency rises steeply for giant ellipticals
+    const nGC = Math.round(clamp((giant ? 600 : dwarf ? 4 : 160) * Math.pow(L, giant ? 1.4 : 1.0) * r.logn(1, 0.35), 0, 14000));
+    const gcPos = new Float32Array(nGC * 3), gcLum = new Float32Array(nGC), gcSeed = new Uint32Array(nGC), gcRc = clamp(R * 0.12, 0.5, 6);
+    for (let i = 0; i < nGC; i++) { const d = r.dir(), u = r(), x = gcRc * Math.pow(Math.pow(1 - u, -1 / 1.5) - 1, 0.5); const rr = Math.min(x, Rvir * 0.8);
+      gcPos[i * 3] = d[0] * rr; gcPos[i * 3 + 1] = d[1] * rr; gcPos[i * 3 + 2] = d[2] * rr * (giant ? 0.85 : 0.7); gcLum[i] = Math.exp(r.gauss() * 0.9) * 1.6e5; gcSeed[i] = hash(g.seed, i, 6331, 2); }
+    // Stellar streams: arcs left by satellites that were torn apart
+    const nStream = dwarf || !r.chance(0.6) ? 0 : r.int(1, giant ? 3 : 2), streams = [];
+    for (let s = 0; s < nStream; s++) {
+      const n = norm(r.dir()), a = norm(cross(n, r.dir())), b = cross(n, a), rad = R * r.range(1.3, 4), arc = r.range(1.5, 5.5), ph = r() * TAU, wob = r.range(0.08, 0.25), N = 1400, pts = new Float32Array(N * 3), k1 = r.range(1.7, 3.1), k2 = r.range(5, 9);
+      for (let i = 0; i < N; i++) { const u = i / N, t = ph + arc * (u + r.gauss() * 0.012), rr = rad * (1 + wob * Math.sin(t * k1) + 0.06 * Math.sin(t * k2) + r.gauss() * 0.035) * (1 - 0.25 * u), off = r.gauss() * rad * (0.02 + 0.05 * u);   // the trail thins and fans out toward its tail
+        const p = add(add(mul(a, Math.cos(t) * rr), mul(b, Math.sin(t) * rr)), mul(n, off)); pts[i * 3] = p[0]; pts[i * 3 + 1] = p[1]; pts[i * 3 + 2] = p[2]; }
+      streams.push({ points: pts, count: N, brightness: r.range(0.3, 0.8) });
+    }
+    // Central black hole and, sometimes, an active nucleus with jets
+    const bulge = g.params ? (g.params.bulgeFrac || (giant ? 1 : 0.1)) : 0.3, bh = clamp(1e8 * Math.pow(L, 1.1) * (giant ? 3 : 1) * Math.max(bulge, 0.05) * r.logn(1, 0.4), 1e5, 2e10);
+    const u = r(); let agn = null;
+    if (giant && u < 0.12) agn = { type: 'radio galaxy', jets: true }; else if (!giant && !dwarf && u < 0.07) agn = { type: 'Seyfert nucleus', jets: r.chance(0.3) }; else if (u < 0.012) agn = { type: 'quasar', jets: true };
+    if (agn) { const ax = giant ? norm(r.dir()) : diskNormal(g); Object.assign(agn, { axis: ax, lengthKpc: agn.type === 'radio galaxy' ? r.range(60, 400) : agn.type === 'quasar' ? r.range(30, 250) : r.range(1, 8), lobeKpc: agn.type === 'radio galaxy' ? r.range(15, 80) : 0, lum: agn.type === 'quasar' ? 300 : agn.type === 'radio galaxy' ? 6 : 2, bend: r.range(0, 0.25) }); }
+    return { satellites: sats, globulars: { count: nGC, positions: gcPos, lum: gcLum, seeds: gcSeed }, stellarHalo: { radius: clamp(R * 4, 8, 400), brightness: giant ? 0.35 : 0.15 }, streams, virialRadiusKpc: +Rvir.toFixed(1), blackHole: { mass: bh, agn } };
+  }
+
+  // ───────────────────────────── Inside a galaxy: nebulae, dark clouds, clusters, remnants ─────────────────────────────
+  const OBJ = {
+    emission:   { label: 'emission nebula',        color: [1.0, 0.42, 0.55] },
+    complex:    { label: 'star-forming complex',   color: [1.0, 0.5, 0.62] },
+    dark:       { label: 'dark nebula',            color: [0.0, 0.0, 0.0], dust: true },
+    reflection: { label: 'reflection nebula',      color: [0.5, 0.66, 1.0] },
+    open:       { label: 'open star cluster',      color: [0.78, 0.86, 1.0] },
+    globular:   { label: 'globular cluster',       color: [1.0, 0.86, 0.66] },
+    snr:        { label: 'supernova remnant',      color: [0.85, 0.55, 1.0] },
+    planetary:  { label: 'planetary nebula',       color: [0.4, 0.95, 0.85] },
+  };
+  function interior(g, pts) {
+    const G = GG(); if (!pts && G) pts = G.points(g, 26000, { withCompanion: false });
+    const r = makeRng((g.seed ^ 0x51a3c7e9) >>> 0), out = [], fam = g.family, sf = g.starFormation != null ? g.starFormation : 0.4;
+    const byTag = {}; if (pts && pts.tags) for (let i = 0; i < pts.count; i++) { const t = pts.tags[i] & 15; (byTag[t] = byTag[t] || []).push(i); }
+    const P = pts ? pts.positions : null, R = g.sizeKpc;
+    const at = (tags) => { const pool = tags.map((t) => byTag[t] || []).find((a) => a.length) || []; for (const t of tags) if ((byTag[t] || []).length && r() < 0.5) return pick(byTag[t]); return pool.length ? pick(pool) : [r.gauss() * R * 0.3, r.gauss() * R * 0.3, r.gauss() * R * 0.02]; };
+    const pick = (arr) => { const i = arr[Math.floor(r() * arr.length)]; return [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]; };
+    const scale = Math.sqrt(R / 15) * (g.luminosity ? Math.sqrt(g.luminosity) : 1);
+    const N = (base, k) => Math.round(clamp(base * k * scale * r.logn(1, 0.2), 0, base * 4));
+    const young = fam === 'spiral' || fam === 'irregular' ? 1 : fam === 'dwarf' ? (g.params && g.params.clumps && g.params.clumps.length ? 0.6 : 0) : fam === 'lenticular' ? 0.08 : 0.02;
+    const dusty = fam === 'spiral' ? 1 : fam === 'lenticular' && g.params && g.params.dustLane ? 0.5 : fam === 'irregular' ? 0.4 : fam === 'elliptical' && g.params && g.params.dustLane ? 0.2 : 0.02;
+    const nEm = N(240, young * (0.4 + sf)), nDark = N(700, dusty), nOpen = N(260, young * 0.9 + 0.08), nSnr = N(70, young * 0.8 + 0.1), nPN = N(150, 1), nRef = N(60, young);
+    const jitter = (p, s) => [p[0] + r.gauss() * s, p[1] + r.gauss() * s, p[2] + r.gauss() * s * 0.4];
+    const push = (type, pos, size, lum, extra) => { const seed = hash(g.seed, out.length, 911, type.length); out.push(Object.assign({ type, label: OBJ[type].label, pos, size, lum, seed, color: OBJ[type].color }, extra || {})); };
+    for (let i = 0; i < nEm; i++) { const big = r.chance(0.08), size = big ? r.range(120, 400) : Math.exp(r.range(Math.log(8), Math.log(110))); push(big ? 'complex' : 'emission', jitter(at([4, 6, 3]), 0.06), +size.toFixed(1), +(size * size / 900).toFixed(3)); }
+    // dark clouds trace the inner (concave) edges of the arms — that is what makes dust lanes
+    for (let i = 0; i < nDark; i++) { const onArm = r.chance(0.75), p = onArm ? at([3]) : at([1]), k = 1 - r.range(0.015, 0.05); const size = Math.exp(r.range(Math.log(10), Math.log(onArm ? 160 : 90)));
+      push('dark', [p[0] * k, p[1] * k, p[2] * 0.25 + r.gauss() * 0.008], +size.toFixed(1), +(size / 60).toFixed(3), { opacity: +r.range(onArm ? 0.3 : 0.15, onArm ? 0.75 : 0.4).toFixed(2) }); }
+    for (let i = 0; i < nOpen; i++) { const yng = r.chance(young > 0.5 ? 0.6 : 0.2), p = yng ? at([4, 3, 6]) : at([1, 3]); const size = r.range(1.5, 12); push('open', jitter(p, 0.04), +size.toFixed(1), +(r.logn(2500, 0.8) * (yng ? 3 : 1)).toFixed(0), { age: yng ? 'young' : 'old', stars: Math.round(r.logn(300, 0.8)) }); }
+    for (let i = 0; i < nSnr; i++) push('snr', jitter(at([3, 1]), 0.05), +r.range(4, 45).toFixed(1), +r.range(0.5, 4).toFixed(2), { young: r.chance(0.15) });
+    for (let i = 0; i < nPN; i++) push('planetary', jitter(at([1, 0, 3]), 0.05), +r.range(0.15, 1.6).toFixed(2), +r.range(0.02, 0.2).toFixed(3), { shape: r.pick(['ring', 'ring', 'bipolar', 'spherical']) });
+    for (let i = 0; i < nRef; i++) push('reflection', jitter(at([4, 3]), 0.05), +r.range(1, 8).toFixed(1), +r.range(0.05, 0.4).toFixed(2));
+    // Name each object in catalogue style; give the brightest emission regions nicknames
+    const catalog = { emission: () => r.pick(['Sh2-', 'NGC ', 'IC ', 'RCW ', 'Gum ']) + r.int(1, 7999), complex: () => r.pick(['NGC ', 'IC ', 'W ']) + r.int(1, 7999), dark: () => r.pick(['Barnard ', 'LDN ', 'LDN ']) + r.int(1, 1802), reflection: () => 'vdB ' + r.int(1, 158),
+      open: () => r.pick(['NGC ', 'Collinder ', 'Trumpler ', 'Melotte ', 'IC ', 'Berkeley ']) + r.int(1, 7999), snr: () => 'SNR G' + r.range(0, 360).toFixed(1) + (r.chance(0.5) ? '+' : '−') + r.range(0, 9).toFixed(1), planetary: () => r.pick(['NGC ', 'Abell ', 'IC ', 'PN Sa ']) + r.int(1, 7999) };
+    for (const o of out) { o.name = catalog[o.type](); if ((o.type === 'complex' || (o.type === 'emission' && o.size > 70)) && r.chance(0.6)) o.nick = nick(r); }
+    return out;
+  }
+
+  // ───────────────────────────── One nebula, in 3D ─────────────────────────────
+  function nebula(seed, type, size) {
+    const r = makeRng(seed >>> 0), t = type || r.pick(['emission', 'emission', 'reflection', 'dark', 'planetary', 'snr']);
+    const S = size || ({ emission: 40, complex: 200, reflection: 4, dark: 30, planetary: 0.6, snr: 18 })[t] || 20;
+    const neb = { kind: 'nebula', type: t, seed: seed >>> 0, size: S, label: (OBJ[t] || OBJ.emission).label };
+    if (t === 'emission' || t === 'complex') Object.assign(neb, { pillars: r.int(t === 'complex' ? 3 : 1, t === 'complex' ? 8 : 4), cavity: r.range(0.15, 0.45), lumps: r.range(1.8, 3.2), oiii: r.range(0.25, 0.7), blister: r.chance(0.5) ? norm(r.dir()) : null, clusterStars: r.int(t === 'complex' ? 60 : 12, t === 'complex' ? 260 : 70) });
+    if (t === 'planetary') Object.assign(neb, { shape: r.pick(['ring', 'ring', 'bipolar', 'spherical']), axis: norm(r.dir()), pinch: r.range(0.2, 0.6) });
+    if (t === 'snr') Object.assign(neb, { young: r.chance(0.2), broken: r.range(0, 0.45), shellK: r.range(0.035, 0.07) });
+    if (t === 'reflection') Object.assign(neb, { stretch: norm(r.dir()), stars: r.int(1, 3) });
+    if (t === 'dark') Object.assign(neb, { stretch: norm(r.dir()), elong: r.range(1.5, 4) });
+    return neb;
+  }
+  // Volumetric particle cloud in pc around the nebula's centre. dust[i]: 0 glow, 1 light-absorbing (opacity in colour.r), 2 bright rims drawn after the dust.
+  function nebulaPoints(neb, n) { const it = nebulaSteps(neb, n); let x; do x = it.next(); while (!x.done); return x.value; }
+  // The same, as a generator that yields every few hundred samples, so an app can spread the work over frames.
+  function* nebulaSteps(neb, n) {
+    n = n || 9000; const r = makeRng((neb.seed ^ 0x7f4a7c15) >>> 0), S = neb.size, s = neb.seed % 997;
+    const pos = [], col = [], siz = [], dust = [], stars = [];
+    const put = (p, c, z, d) => { pos.push(p[0], p[1], p[2]); col.push(c[0], c[1], c[2]); siz.push(z); dust.push(d === true ? 1 : d || 0); };   // d: 0 glow · 1 dust (colour.r = opacity) · 2 glow drawn over the dust
+    const HA = [1.0, 0.28, 0.42], HA2 = [0.95, 0.42, 0.5], DEEP = [0.9, 0.16, 0.26], OIII = [0.32, 0.92, 0.86], SII = [0.85, 0.18, 0.22], BLUE = [0.5, 0.66, 1.0], WARM = [1.0, 0.75, 0.55];
+    const T = neb.type;
+    if (T === 'emission' || T === 'complex') {
+      // An irregular, squashed volume whose glow lives on turbulent sheets (iso-surfaces of fbm), hollowed by the cluster's winds.
+      const ax = norm(r.dir()), e1 = norm(cross(ax, r.dir())), e2 = cross(ax, e1), sq = [1, r.range(0.62, 0.95), r.range(0.42, 0.78)];
+      const world = (q) => add(add(mul(e1, q[0] * sq[0]), mul(e2, q[1] * sq[1])), mul(ax, q[2] * sq[2]));
+      const edgeAt = (d) => clamp(0.74 + 1.25 * (fbm(d[0] * 1.7 + 3, d[1] * 1.7, d[2] * 1.7, s + 1, 3) - 0.5), 0.4, 1);
+      const cav = neb.cavity, lumps = neb.lumps * 1.15, src = mul(r.dir(), r.range(0, 0.18)), oi = neb.oiii;
+      // Wisps: trace curves along which two turbulent fields are both constant (tangent = ∇F1 × ∇F2), so glow lies in long strands
+      const F1 = (x, y, z) => fbm(x * 1.05 + 4, y * 1.05, z * 1.05, s + 21, 3), F2 = (x, y, z) => fbm(x * 1.05, y * 1.05 + 8, z * 1.05, s + 37, 3), hD = 0.03;
+      const grad = (F, p) => [F(p[0] + hD, p[1], p[2]) - F(p[0] - hD, p[1], p[2]), F(p[0], p[1] + hD, p[2]) - F(p[0], p[1] - hD, p[2]), F(p[0], p[1], p[2] + hD) - F(p[0], p[1], p[2] - hD)];
+      let wisp = 0, guard = 0; const wantW = n * 0.2;
+      while (wisp < wantW && guard++ < 4000) {
+        if ((guard & 7) === 0) yield guard;
+        let q = [r() * 2 - 1, r() * 2 - 1, r() * 2 - 1]; const rq = len(q); if (rq > 1 || rq > edgeAt(mul(q, 1 / (rq || 1)))) continue;
+        const dc0 = len(sub(q, src)); if (dc0 < cav * 0.7 || r() > 1.2 * Math.exp(-dc0 / 0.6)) continue;
+        if (neb.blister && (q[0] * neb.blister[0] + q[1] * neb.blister[1] + q[2] * neb.blister[2]) > 0.35) continue;
+        const L = r.int(20, 80), step = r.range(0.009, 0.018), w0 = r.range(0.6, 1.4), hue = r(); let dir = null;
+        for (let i = 0; i < L; i++) {
+          let t = cross(grad(F1, q), grad(F2, q)); const tl = len(t); t = tl > 1e-9 ? mul(t, 1 / tl) : r.dir(); if (dir && (t[0] * dir[0] + t[1] * dir[1] + t[2] * dir[2]) < 0) t = mul(t, -1); dir = t;
+          q = add(q, mul(t, step)); const rq2 = len(q); if (rq2 > edgeAt(mul(q, 1 / (rq2 || 1)))) break;
+          const dc = len(sub(q, src)), env = Math.pow(Math.sin(Math.PI * (i + 0.5) / L), 0.6), ion = clamp(1.1 - dc / (oi + 0.12), 0, 1);
+          const c = mix(mix(DEEP, mix(HA, HA2, hue), clamp(1.4 - dc, 0, 1)), OIII, ion * ion * 0.85), br = (0.35 + 1.05 * Math.exp(-dc / 0.36)) * env * w0;
+          put(mul(world(add(q, mul(r.dir(), 0.004))), S), mul(c, br), S * r.range(0.009, 0.02), 0); wisp++;
+          if (i % 3 === 0) { put(mul(world(add(q, mul(r.dir(), 0.015))), S), mul(c, br * 0.22), S * r.range(0.035, 0.06), 0); wisp++; }
+        }
+      }
+      let tries = 0, made = 0; const want = n * 0.56;
+      while (made < want && tries++ < n * 60) {
+        if ((tries & 255) === 0) yield tries;
+        const q = [r() * 2 - 1, r() * 2 - 1, r() * 2 - 1], rq = len(q); if (rq > 1) continue;
+        const dq = mul(q, 1 / (rq || 1)), edge = edgeAt(dq); if (rq > edge) continue;
+        if (neb.blister && (q[0] * neb.blister[0] + q[1] * neb.blister[1] + q[2] * neb.blister[2]) > 0.3 + 0.3 * vnoise(q[0] * 3, q[1] * 3, q[2] * 3, s)) continue;   // blown-out side
+        const dc = len(sub(q, src)), env = 1 - Math.pow(rq / edge, 3), hollow = 0.15 + 0.85 * smooth(cav * 0.55, cav * 1.05, dc), wall = 1 + 1.8 * Math.exp(-Math.pow((dc - cav) / 0.1, 2)), kind = r(), u = r(), cap = env * hollow * wall;
+        if (u > cap * (kind < 0.35 ? 0.9 : kind < 0.5 ? 2.2 : 0.8)) continue;
+        const wq = [q[0] + 0.35 * (vnoise(q[0] * 2 + 5, q[1] * 2, q[2] * 2, s + 2) - 0.5), q[1] + 0.35 * (vnoise(q[0] * 2, q[1] * 2 + 5, q[2] * 2, s + 3) - 0.5), q[2]];
+        const f = fbm(wq[0] * lumps + 7, wq[1] * lumps, wq[2] * lumps, s, 5), sheet = Math.pow(1 - Math.abs(2 * f - 1), 7);
+        const dens = (kind < 0.35 ? sheet * 0.9 : kind < 0.5 ? sheet * Math.pow(1 - Math.abs(2 * fbm(wq[0] * lumps * 1.7 + 1, wq[1] * lumps * 1.7, wq[2] * lumps * 1.7 + 9, s + 7, 4) - 1), 4) * 2.2 : Math.max(0, f - 0.47) * 1.5) * cap;
+        if (u > dens) continue; made++;
+        const ion = clamp(1.15 - dc / (oi + 0.12) + (f - 0.5) * 0.8, 0, 1), base = mix(DEEP, mix(HA, HA2, r()), clamp(1.4 - dc, 0, 1)), c0 = mix(base, OIII, ion * ion * 0.9), c = f > 0.66 && dc > oi ? mix(c0, SII, 0.45 * r()) : c0;
+        const br = (0.3 + 0.95 * Math.exp(-dc / 0.36)) * (0.75 + 0.25 * wall);   // brighter close to the stars that light it
+        if (kind < 0.5) put(mul(world(q), S), mul(c, br), S * r.range(0.016, 0.04), 0);
+        else put(mul(world(q), S), mul(c, br * 0.2), S * r.range(0.07, 0.15), 0);    // soft glowing gas
+      }
+      // The parent molecular cloud: a dark, lumpy mass on one side, out of which the pillars grow toward the cluster
+      const cloudDir = neb.blister ? mul(neb.blister, -1) : norm(r.dir()), cloudE = edgeAt(cloudDir);
+      for (let i = 0; i < n * 0.07; i++) { const d = norm(add(cloudDir, mul(r.dir(), 0.75))), rr = edgeAt(d) * r.range(0.8, 1.15), q = add(mul(d, rr), mul(r.dir(), 0.12 * r())), f = fbm(q[0] * 3 + 11, q[1] * 3, q[2] * 3, s + 13, 4);
+        if (f < 0.48) continue; put(mul(world(q), S), [clamp((f - 0.48) * 0.9, 0.03, 0.16), 0, 0], S * r.range(0.07, 0.13), 1); }
+      // Dusty pillars pointing at the ionizing cluster; their tips and cluster-facing sides glow where the starlight eats them
+      for (let k = 0; k < neb.pillars; k++) {
+        const d0 = norm(add(cloudDir, mul(r.dir(), 0.55))), edge = edgeAt(d0), baseR = edge * r.range(0.8, 1.0), Lp = Math.min(baseR - cav * 0.8, r.range(0.3, 0.6)), w = r.range(0.035, 0.06);
+        if (Lp < 0.08) continue;
+        const baseP = add(src, mul(d0, baseR)), toSrc = norm(sub(src, baseP)), side = norm(cross(toSrc, r.dir())), m = Math.round(n * 0.12 / neb.pillars);
+        for (let i = 0; i < m; i++) {
+          const t = Math.pow(r(), 0.8), along = Lp * t, wid = w * (1 - 0.6 * t) * (0.75 + 0.5 * vnoise(t * 9, k, 0, s)), bend = Math.sin(t * 3.2 + k) * 0.1 * Lp;
+          const off = mul(r.dir(), wid * Math.sqrt(r())), q = add(add(add(baseP, mul(toSrc, along)), mul(side, bend)), off);
+          put(mul(world(q), S), [r.range(0.08, 0.16), 0, 0], S * wid * r.range(0.8, 1.3), 1);
+          const lit = (off[0] * toSrc[0] + off[1] * toSrc[1] + off[2] * toSrc[2]) / (wid + 1e-9);
+          if ((t > 0.86 && r() < 0.6) || (lit > 0.45 && r() < 0.16)) { const rim = add(q, mul(toSrc, wid * 0.5)); put(mul(world(rim), S), mul(mix(WARM, HA2, r() * 0.6), t > 0.86 ? 1.4 : 0.8), S * r.range(0.006, 0.014), 2); }
+        }
+        // a few evaporating globules broken off the tip
+        for (let i = 0; i < 3; i++) { const q = add(add(baseP, mul(toSrc, Lp + r.range(0.02, 0.07))), mul(r.dir(), w * 0.8)); put(mul(world(q), S), [0.1, 0, 0], S * w * 0.7, 1); put(mul(world(add(q, mul(toSrc, w * 0.3))), S), mul(WARM, 1.2), S * w * 0.2, 2); }
+      }
+      // Dark lanes threading the cloud
+      for (let i = 0; i < n * 0.1; i++) { const q = mul(r.dir(), Math.cbrt(r()) * 0.95), f = fbm(q[0] * 2.4 + 31, q[1] * 2.4, q[2] * 2.4, s + 5, 4); if (Math.abs(f - 0.5) > 0.03 || len(q) > edgeAt(norm(q))) continue; put(mul(world(q), S), [r.range(0.1, 0.22), 0, 0], S * r.range(0.04, 0.08), 1); }
+      // The young cluster that lights it all
+      const nc = neb.clusterStars, off = world(src);
+      for (let i = 0; i < nc; i++) { const p = add(mul(off, S), mul(r.dir(), S * 0.08 * Math.pow(r(), 1.5))), hot = i < Math.max(2, nc * 0.08); stars.push({ pos: p, lum: hot ? r.range(2e4, 3e5) : r.logn(30, 1.2), col: hot ? [0.62, 0.72, 1] : r.pick([[0.7, 0.79, 1], [0.86, 0.9, 1], [1, 0.93, 0.8]]) }); }
+      // hot glow right around the cluster
+      for (let i = 0; i < n * 0.02; i++) put(mul(add(off, mul(r.dir(), 0.16 * Math.pow(r(), 0.6))), S), mul(mix(OIII, [0.85, 0.95, 1], r()), 0.1), S * r.range(0.05, 0.1), 0);
+    } else if (T === 'reflection') {
+      const st = neb.stretch;
+      for (let i = 0; i < n; i++) { const p = mul(r.dir(), Math.pow(r(), 0.6)), q = add(p, mul(st, (p[0] * st[0] + p[1] * st[1] + p[2] * st[2]) * 0.8)), f = fbm(q[0] * 3, q[1] * 3, q[2] * 3, s, 5);
+        if (Math.abs(f - 0.5) > 0.06 + 0.1 * (1 - len(p))) continue; const dk = r() < 0.1; put(mul(q, S), dk ? [0.35, 0, 0] : mul(mix(BLUE, [0.75, 0.82, 1], r()), 0.3 * (1.2 - len(p))), S * r.range(0.015, 0.045), dk ? 1 : 0); }
+      for (let i = 0; i < neb.stars; i++) stars.push({ pos: mul(r.dir(), S * 0.1 * r()), lum: r.range(80, 3000), col: [0.75, 0.82, 1] });
+    } else if (T === 'dark') {
+      const st = neb.stretch;
+      for (let i = 0; i < n; i++) { const p = mul(r.dir(), Math.cbrt(r())), q = add(p, mul(st, (p[0] * st[0] + p[1] * st[1] + p[2] * st[2]) * (neb.elong - 1))), f = fbm(q[0] * 1.6 + 3, q[1] * 1.6, q[2] * 1.6, s, 5);
+        if (r() > (f - 0.38) * 2.5 * (1 - len(p) * 0.7)) continue; const rim = len(p) > 0.82 && r() < 0.06; put(mul(q, S * 0.6), rim ? mix(HA2, WARM, 0.5) : [0.9, 0, 0], rim ? S * 0.02 : S * r.range(0.04, 0.1), rim ? 2 : 1); }
+    } else if (T === 'planetary') {
+      // A shell thrown off by a dying star: OIII teal inside, Hα red at the rim, a faint fill and an even fainter halo
+      const ax = neb.axis, e1 = norm(cross(ax, [0.31, 0.72, 0.62])), e2 = cross(ax, e1);
+      for (let i = 0; i < n * 0.78; i++) {
+        let p;
+        if (neb.shape === 'ring') { const a = r() * TAU, h = r.gauss() * 0.14 * (1 - 0.3 * Math.cos(a * 2)), rad = 0.68 + Math.abs(r.gauss()) * 0.1 + 0.04 * Math.sin(a * 3 + s); p = add(add(mul(e1, Math.cos(a) * rad), mul(e2, Math.sin(a) * rad)), mul(ax, h)); }
+        else if (neb.shape === 'bipolar') { const d = r.dir(), c = d[0] * ax[0] + d[1] * ax[1] + d[2] * ax[2], lobe = Math.pow(Math.abs(c), neb.pinch) * (0.85 + r.gauss() * 0.06); p = mul(d, lobe); }
+        else { const d = r.dir(); p = mul(d, 0.8 + r.gauss() * 0.07); }
+        const rr = len(p), f = vnoise(p[0] * 7, p[1] * 7, p[2] * 7, s); if (r() > 0.45 + f * 0.7) continue;
+        const red = clamp((rr - 0.62) * 3.2 + r.gauss() * 0.12, 0, 1), c = red < 0.5 ? mix(OIII, [0.9, 0.95, 0.7], red * 2) : mix([0.9, 0.95, 0.7], HA, (red - 0.5) * 2);
+        put(mul(p, S), mul(c, 0.55 + 0.3 * f), S * r.range(0.025, 0.055), 0);
+      }
+      for (let i = 0; i < n * 0.12; i++) { const p = neb.shape === 'ring' ? add(add(mul(e1, 0), mul(r.dir(), 0.6 * Math.cbrt(r()))), [0, 0, 0]) : mul(r.dir(), 0.6 * Math.cbrt(r())); put(mul(p, S), mul(mix(OIII, BLUE, 0.4), 0.22), S * r.range(0.05, 0.1), 0); }
+      for (let i = 0; i < n * 0.1; i++) put(mul(r.dir(), S * r.range(1.05, 1.7)), mul(mix(HA, SII, r()), 0.12), S * r.range(0.03, 0.05), 0);    // faint outer halo
+      stars.push({ pos: [0, 0, 0], lum: r.range(50, 600), col: [0.75, 0.85, 1] });
+    } else if (T === 'snr') {
+      // A blast-wave shell drawn as filaments: curves that follow the contour lines of a noise field on the sphere
+      const Fs = (d) => fbm(d[0] * 2.2 + 9, d[1] * 2.2, d[2] * 2.2, s, 4), hS = 0.02, PURP = [0.75, 0.4, 1];
+      let made = 0, guard = 0; const want = n * 0.75;
+      while (made < want && guard++ < 4000) {
+        if ((guard & 7) === 0) yield guard;
+        let d = r.dir(); if (vnoise(d[0] * 1.2 + 4, d[1] * 1.2, d[2] * 1.2, s + 3) < neb.broken) continue;
+        const L = r.int(30, 130), step = r.range(0.006, 0.012), rad0 = 1 + r.gauss() * 0.035, bright = r.range(0.5, 1.2);
+        for (let i = 0; i < L; i++) {
+          const g = [Fs([d[0] + hS, d[1], d[2]]) - Fs([d[0] - hS, d[1], d[2]]), Fs([d[0], d[1] + hS, d[2]]) - Fs([d[0], d[1] - hS, d[2]]), Fs([d[0], d[1], d[2] + hS]) - Fs([d[0], d[1], d[2] - hS])];
+          let t = cross(d, g); const tl = len(t); t = tl > 1e-9 ? mul(t, 1 / tl) : r.dir(); d = norm(add(d, mul(t, step)));
+          if (vnoise(d[0] * 1.2 + 4, d[1] * 1.2, d[2] * 1.2, s + 3) < neb.broken * 0.9) break;
+          const rr = rad0 + (Fs(d) - 0.5) * 0.45, k = vnoise(d[0] * 4, d[1] * 4, d[2] * 4, s + 9), c = k < 0.45 ? HA : k < 0.72 ? OIII : mix(PURP, SII, 0.3), env = Math.pow(Math.sin(Math.PI * (i + 0.5) / L), 0.5) * bright;
+          put(mul(d, rr * S), mul(c, env * 1.3), S * r.range(0.005, 0.011), 0); made++;
+          if (i % 3 === 0) { put(mul(d, rr * S), mul(c, env * 0.18), S * r.range(0.02, 0.04), 0); made++; }
+        }
+      }
+      if (neb.young) for (let i = 0; i < n * 0.25; i++) { const p = mul(r.dir(), Math.pow(r(), 0.6) * 0.7); put(mul(p, S), [0.11, 0.13, 0.19], S * r.range(0.03, 0.06), 0); }
+      if (neb.young || r.chance(0.4)) stars.push({ pos: [0, 0, 0], lum: 0.8, col: [0.75, 0.85, 1], pulsar: true });
+    }
+    return { positions: new Float32Array(pos), colors: new Float32Array(col), sizes: new Float32Array(siz), dust: new Uint8Array(dust), count: siz.length, stars };
+  }
+
+  // ───────────────────────────── Star clusters ─────────────────────────────
+  function starCluster(seed, type, radius) {
+    const r = makeRng(seed >>> 0), t = type || (r.chance(0.7) ? 'open' : 'globular');
+    if (t === 'globular') return { kind: 'starCluster', type: 'globular', seed: seed >>> 0, label: OBJ.globular.label, radius: radius || r.range(20, 70), core: r.range(0.4, 2.5), stars: Math.round(r.logn(3e5, 0.6)), age: r.range(10, 13).toFixed(1) + ' billion years', metal: r.range(-2.2, -0.4).toFixed(1) };
+    return { kind: 'starCluster', type: 'open', seed: seed >>> 0, label: OBJ.open.label, radius: radius || r.range(1.5, 10), stars: Math.round(r.logn(400, 0.8)), ageMyr: Math.round(r.logn(120, 1.4)) };
+  }
+  // Representative members: positions in pc, luminosity in L☉ (the brightest are always kept)
+  function clusterStars(sc, n) {
+    const r = makeRng((sc.seed ^ 0x3c9e2f11) >>> 0), out = [], N = Math.min(n || 4000, sc.stars);
+    if (sc.type === 'globular') {
+      const rc = sc.core, rt = sc.radius;
+      for (let i = 0; i < N; i++) {
+        const u = r(), x = rc * Math.sqrt(Math.pow(1 - u * 0.99995, -2 / 3) - 1), rr = Math.min(x, rt), p = mul(r.dir(), rr), k = r();
+        const giant = k < 0.06, hb = k > 0.985, lum = giant ? r.logn(120, 0.8) : hb ? r.range(40, 80) : r.logn(0.6, 0.6);
+        out.push({ pos: p, lum, col: giant ? [1, 0.72, 0.46] : hb ? [0.7, 0.8, 1] : mix([1, 0.86, 0.66], [1, 0.95, 0.85], r()) });
+      }
+    } else {
+      const young = sc.ageMyr < 80, rh = sc.radius * 0.5;
+      for (let i = 0; i < N; i++) {
+        const x = rh / Math.sqrt(Math.pow(r() * 0.999, -2 / 3) - 1), p = mul(r.dir(), Math.min(x, sc.radius * 1.5)), m = Math.pow(1 - r() * 0.996, -1 / 1.35) * 0.3;
+        const lum = Math.pow(m, 3.5) * (young ? 1 : m > 2.5 ? 0.02 : 1), hot = m > 3;
+        out.push({ pos: p, lum: clamp(lum, 0.01, 2e5), col: hot ? [0.65, 0.75, 1] : m > 1.4 ? [0.88, 0.92, 1] : m > 0.9 ? [1, 0.93, 0.8] : [1, 0.72, 0.5] });
+      }
+      if (!young) for (let i = 0; i < Math.max(1, N * 0.01); i++) out.push({ pos: mul(r.dir(), rh * r()), lum: r.logn(150, 0.5), col: [1, 0.7, 0.42] });
+    }
+    return out;
+  }
+
+  // ───────────────────────────── Text ─────────────────────────────
+  const fmtMass = (m) => { const e = Math.floor(Math.log10(m)); return (m / Math.pow(10, e)).toFixed(1) + ' × 10' + String(e).split('').map((c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('') + ' Suns'; };
+  function describe(o) {
+    if (!o) return '';
+    switch (o.type) {
+      case 'cluster': return o.kind === 'group'
+        ? `A loose group of about ${o.members} bright galaxies around a central elliptical, bound together in ${fmtMass(o.mass)} of mostly dark matter.`
+        : `A ${o.kind} of about ${o.members.toLocaleString()} bright galaxies, ${(o.radius * 2 * 3.26).toFixed(1)} million light-years across, sitting where filaments of the cosmic web cross. Its galaxies swim in ${o.kT} keV gas — tens of millions of degrees, glowing in X-rays — around a giant central elliptical. Total mass ≈ ${fmtMass(o.mass)}.`;
+      case 'group': return o.kind === 'compact group' ? `A compact group: ${o.members} galaxies packed so tightly they are distorting one another and will merge within a few billion years.` : `A loose group of ${o.members} galaxies strung along a filament of the cosmic web — the most common home for a galaxy.`;
+      case 'supercluster': return `A supercluster: about ${o.clusters} galaxy clusters and groups, roughly ${o.galaxies.toLocaleString()} bright galaxies, spread across ${Math.round(o.radius * 2 * 3.26)} million light-years. It is not gravitationally bound — the expansion of the universe is slowly pulling it apart.`;
+      case 'void': return `A cosmic void about ${Math.round(o.radius * 2 * 3.26)} million light-years across, ${Math.round(o.emptiness * 100)}% emptier than average. The few galaxies inside are mostly small, blue and isolated.`;
+      case 'emission': return `A cloud of hydrogen lit from within by young, hot stars. Ultraviolet light strips the gas of electrons; as they recombine it glows red (hydrogen-alpha) and, near the hottest stars, teal (doubly ionised oxygen). About ${Math.round(o.size * 2 * 3.26)} light-years across.`;
+      case 'complex': return `A giant star-forming complex, ${Math.round(o.size * 2 * 3.26)} light-years across: several nebulae, dark pillars and young clusters, all born from one giant molecular cloud.`;
+      case 'dark': return `A cold, dusty molecular cloud, ${Math.round(o.size * 2 * 3.26)} light-years across, dense enough to block the starlight behind it. Future stars are collapsing inside.`;
+      case 'reflection': return `Dust lit by a nearby bright star. It scatters blue light best — the same reason the sky is blue — so it glows a soft blue.`;
+      case 'open': return `An open star cluster of about ${(o.stars || 300).toLocaleString()} stars born together from one cloud ${o.age === 'young' ? 'only a few million years ago' : 'some hundreds of millions of years ago'}. It will drift apart over time.`;
+      case 'globular': return `A globular cluster: hundreds of thousands of ancient stars in a tight ball, older than the galaxy's disk. Its centre is so crowded that stars pass within light-weeks of one another.`;
+      case 'snr': return `The expanding wreck of an exploded star, ${Math.round(o.size * 2 * 3.26)} light-years across. Its shock front sweeps up and heats the gas around it into glowing filaments.${o.young ? ' A spinning neutron star — a pulsar — still sits at its heart.' : ''}`;
+      case 'planetary': return `A dying Sun-like star shedding its outer layers into a ${o.shape || 'ring'}-shaped shell, lit by the white dwarf left behind. It will fade within a few tens of thousands of years.`;
+      default: return '';
+    }
+  }
+
+  const API = { lookback: false,   // when true, structure far from home is as young as its light (clusters poorer; the explorer dials the web down to match)
+    rho, meanRho, environment, origin: OFF, particles, settle, KIN, warp: warpVec, rhoBox, gpu, glsl: glslGen, cosmo: COSMO, decodeGPU: decode, unpack, ACCEPT, GPU_MARGIN, features: (x, y, z) => feat(unwarp([x + OFF[0], y + OFF[1], z + OFF[2]]), KIN.S1, SEED.web), SCALE: SC, cellsNear, clustersIn, clustersNear, groupsIn, groupsNear, superclustersIn, superclustersNear, voidIn, voidsNear, members, halo, interior, nebula, nebulaPoints, nebulaSteps, starCluster, clusterStars, describe, constellation, diskNormal, makeRng, hash, fbm, vnoise, OBJ, version: '2.3.0' };
+  return API;
+});
+
+</script>
+<script id="src-cosmic-web">
+/*! CosmicWeb — the zoomed-out cosmic web, seen from a camera that orbits its target.
+ * No DOM access, one global (CosmicWeb), own program, GL state restored after every draw.
+ *
+ * The web is ONE cube, 1024 Mpc (3.3 billion ly) wide, centred on home, built once (InfiniteSky's web-gen, in Workers) and
+ * repeated without end. Inside the cube every point is InfiniteSky's web at its true place; in a 128 Mpc band on three faces
+ * the web from past the far side is blended in so the repeat has no seam. NOTE FOR INTEGRATION: beyond 512 Mpc from home this
+ * no longer matches WebGen at the true position, so InfiniteSky must wrap positions the same way before placing galaxies there.
+ * Close-up detail is added in place around the target and cursor; brightness is computed from the points actually loaded.
+ *
+ * INTEGRATION INTO InfiniteSky (index.html v1797374290)
+ *  1. Paste this block after the script element with id src-system-gen.
+ *  2. Start-up: CosmicWeb.init(gl, { WebGen, webGenSource: document.getElementById('src-system-gen').textContent, coarse: COARSE });
+ *  3. Frame loop, in place of updateWeb(budget): CosmicWeb.update(webCam, 4) where
+ *     webCam = { target: cam.target, basis: B, dist: views[0].dist, span: spanM() / MPC, W, H, dpr: DPR, longLy, roman, quality: 1, aim: pointOnFocalPlaneUnderCursor | null }
+ *  4. In render(now), after drawDeep(…) with the HDR target bound: CosmicWeb.draw(views, alpha). Only views[0].proj is read.
+ *  NOT YET TESTED INSIDE InfiniteSky: its tone pass differs from the Forge's, so brightness will need tuning.
+ */
+var CosmicWeb = (function () {
+  'use strict';
+
+  /* builder: self-contained, run in a Worker (stringified) or time-sliced on the main thread */
+  function makeBuilder(W) {
+    const hash = (a, b, c, d) => { let h = Math.imul(a | 0, 0x27d4eb2d) ^ Math.imul((b | 0) + 0x632be5ab, 0x165667b1) ^ Math.imul((c | 0) - 0x61c88647, 0x9e3779b1) ^ Math.imul((d | 0) + 0x3c6ef372, 0x85ebca77);
+      h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return (h ^ (h >>> 15)) >>> 0; };
+    const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+    /* The world is one cube of web, N boxes wide, repeated. Inside the cube every box is InfiniteSky's own web at its true place.
+       In the first bl boxes along each axis the web that would have continued past the far side is blended into the web of the near
+       side (each point kept with a probability that slides from one to the other), so the repeat has no seam. */
+    function* chunk(j) { const T = j.size, n = j.n, CH = 4000, N = j.N, BW = j.bl * T, cap = Math.floor(n * 1.3) + 4000, out = new Int16Array(cap * 4); let m = 0;
+      const ax = [0, 1, 2].map((a) => j.ijk[a] < -N / 2 + j.bl), mixed = ax[0] || ax[1] || ax[2];
+      for (let s = 0; s < 8; s++) { if (((s & 1) && !ax[0]) || ((s & 2) && !ax[1]) || ((s & 4) && !ax[2])) continue;
+        const I = [0, 1, 2].map((a) => j.ijk[a] + (((s >> a) & 1) ? N : 0));
+        for (let c0 = 0, q = 0; c0 < n; c0 += CH, q++) { const p = W.particles(I[0] * T, I[1] * T, I[2] * T, T, Math.min(CH, n - c0), hash(I[0], I[1], I[2], j.salt + q * 3), 1);
+          for (let a = 0; a < p.length / 4; a++) {
+            if (mixed) { let keep = 1; for (let c = 0; c < 3; c++) if (ax[c]) { let t = clamp(((j.ijk[c] + N / 2) * T + p[a * 4 + c]) / BW, 0, 1); t = t * t * (3 - 2 * t); keep *= ((s >> c) & 1) ? 1 - t : t; }
+              if (keep <= 0 || hash(a + c0, s + I[0] * 8, I[1], I[2] + j.salt) / 4294967296 >= keep) continue; }
+            if (m >= cap) break;
+            for (let c = 0; c < 3; c++) out[m * 4 + c] = clamp(Math.round((p[a * 4 + c] - T / 2) * 256), -32767, 32767); out[m * 4 + 3] = Math.round(p[a * 4 + 3] * 2); m++; }
+          yield; } }
+      if (mixed) for (let a = m - 1; a > 0; a--) { const b = hash(a, j.ijk[0], j.ijk[1], j.ijk[2] + j.salt) % (a + 1); for (let c = 0; c < 4; c++) { const t = out[a * 4 + c]; out[a * 4 + c] = out[b * 4 + c]; out[b * 4 + c] = t; } }   /* any first part of the list must be a fair sample */
+      return { pts: out.slice(0, m * 4) }; }
+    return { jobs: { chunk } };
+  }
+  function workerMain() {
+    const B = makeBuilder(self.WebGen);
+    self.onmessage = (e) => { const it = B.jobs.chunk(e.data); let x; do x = it.next(); while (!x.done); self.postMessage({ key: e.data.key, out: x.value }, [x.value.pts.buffer]); };
+  }
+
+  let gl, H, B, P, coarse, workers = [], sliced = null, cam = null, frame = 0, needSort = false, CAP = 1.8e7;
+  const queue = [], inbox = [], chunks = new Map(), act = [], done = new Set();   /* chunks: key → {o, size, cls, buf, n, seen, …} */
+  const clamp = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const has = (k) => { const c = chunks.get(k); return c && c.buf ? 1 : 0; };
+
+  /* the four sets of points. rad = how far from the centre of attention the set reaches (Mpc) */
+  let SETS, DENS;
+  const makeSets = () => [
+    { cls: 0, size: 128, n: coarse ? 5000 : 6000, rad: coarse ? 440 : 460, pri: 0 },     /* base, first pass */
+    { cls: 1, size: 128, n: coarse ? 15000 : 42000, rad: coarse ? 440 : 460, pri: 2 },    /* base, second pass */
+    { cls: 2, size: 64, n: coarse ? 11000 : 22000, rad: coarse ? 190 : 220, pri: 1 },     /* close-up */
+    { cls: 3, size: 64, n: coarse ? 40000 : 80000, rad: 90, pri: 1 }];                    /* closest */
+
+  /* ask for every box of a set within R of c. Boxes already asked for, or loaded, are left alone. */
+  const PER = 1024, BLEND = 128;   /* the cube that repeats, and the width of its blended edge (Mpc) */
+  const wr = (i, N) => ((i + N / 2) % N + N) % N - N / 2, img = (d) => d - Math.round(d / PER) * PER;
+  function addBox(cls, i, j, k, pri) {
+    const set = SETS[cls], T = set.size, N = PER / T; i = wr(i, N); j = wr(j, N); k = wr(k, N);
+    const key = cls + ':' + i + ',' + j + ',' + k, have = chunks.get(key);
+    if (have) { have.seen = frame; if (have.job && have.job.pri > pri) { have.job.pri = pri; needSort = true; } return; }
+    const o = [(i + 0.5) * T, (j + 0.5) * T, (k + 0.5) * T], job = { key, ijk: [i, j, k], size: T, n: set.n, N, bl: BLEND / T, salt: 100 + cls * 1000, pri, o }, ch = { o, size: T, cls, buf: null, n: 0, seen: frame, job };
+    if (T === 128) { ch.pk = (cls ^ 1) + ':' + i + ',' + j + ',' + k; ch.sub2 = []; ch.sub3 = []; for (let a = 0; a < 8; a++) { const s = (2 * i + (a & 1)) + ',' + (2 * j + ((a >> 1) & 1)) + ',' + (2 * k + (a >> 2)); ch.sub2.push('2:' + s); ch.sub3.push('3:' + s); } }
+    else { ch.pk = (cls ^ 1) + ':' + i + ',' + j + ',' + k; const p = Math.floor(i / 2) + ',' + Math.floor(j / 2) + ',' + Math.floor(k / 2); ch.par0 = '0:' + p; ch.par1 = '1:' + p; }
+    chunks.set(key, ch); queue.push(job); needSort = true; }
+  /* the two base sets fill the whole cube, once, nearest first; after that the base web never loads again */
+  let baseAsked = false;
+  const basePri = (cls, o, c) => SETS[cls].pri * 10000 + Math.hypot(img(o[0] - c[0]), img(o[1] - c[1]), img(o[2] - c[2]));
+  function wantBase(c) {
+    if (!baseAsked) { baseAsked = true; for (const cls of [0, 1]) { const T = SETS[cls].size, N = PER / T; for (let i = -N / 2; i < N / 2; i++) for (let j = -N / 2; j < N / 2; j++) for (let k = -N / 2; k < N / 2; k++) addBox(cls, i, j, k, basePri(cls, [(i + 0.5) * T, (j + 0.5) * T, (k + 0.5) * T], c)); } }
+    else if (frame % 45 === 0) { let any = false; for (const j of queue) if (j.key[0] < '2') { j.pri = basePri(+j.key[0], j.o, c); any = true; } if (any) needSort = true; } }
+  function want(cls, c, R, urgent) {
+    act.push({ cls, c: c.slice(), R });
+    const set = SETS[cls], T = set.size, q = T / 4, cq = c.map((v) => Math.round(v / q) * q), Rq = R + q, sig = cls + ':' + cq.join(',') + ':' + Math.ceil(R / (T / 8)) + (urgent ? 'u' : '');
+    if (done.has(sig)) return; done.add(sig);
+    const lo = cq.map((v) => Math.floor((v - Rq) / T)), hi = cq.map((v) => Math.floor((v + Rq) / T)), pb = (set.pri + (urgent ? 0 : 3)) * 10000;
+    if ((hi[0] - lo[0] + 1) * (hi[1] - lo[1] + 1) * (hi[2] - lo[2] + 1) > 9000) return;
+    for (let i = lo[0]; i <= hi[0]; i++) for (let j = lo[1]; j <= hi[1]; j++) for (let k = lo[2]; k <= hi[2]; k++) {
+      const dx = Math.max(i * T - cq[0], 0, cq[0] - (i + 1) * T), dy = Math.max(j * T - cq[1], 0, cq[1] - (j + 1) * T), dz = Math.max(k * T - cq[2], 0, cq[2] - (k + 1) * T);
+      if (dx * dx + dy * dy + dz * dz >= Rq * Rq) continue;
+      addBox(cls, i, j, k, pb + Math.hypot((i + 0.5) * T - c[0], (j + 0.5) * T - c[1], (k + 0.5) * T - c[2])); }
+  }
+  function feed() { if (needSort) { queue.sort((a, b) => a.pri - b.pri); needSort = false; } for (const w of workers) { if (w.job || !queue.length) continue; w.job = queue.shift(); w.postMessage(w.job); } }
+  const near = (ch, a) => Math.hypot(img(ch[0] - a.c[0]), img(ch[1] - a.c[1]), img(ch[2] - a.c[2]));
+  const covered = (cls, o, T) => { if (cls < 2) return true; for (const a of act) if (a.cls === cls && near(o, a) < a.R + T * 1.2) return true; return false; };
+
+  function compile(vs, fs) { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, 'precision highp float;\n' + fs]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); }
+    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
+    return { p, u, aP: gl.getAttribLocation(p, 'aP') }; }
+
+  function init(glc, helpers) {
+    gl = glc; H = helpers; coarse = !!H.coarse; B = makeBuilder(H.WebGen); SETS = makeSets(); CAP = coarse ? 4e6 : 1.2e7; DENS = SETS.map((s) => s.n / (s.size * s.size * s.size));
+    P = compile(`uniform mat4 uMV, uP; uniform float uNear, uScale, uSz, uK, uDpr, uDist, uSd, uSf, uRoman, uRad; uniform vec3 uOff, uO, uW; attribute vec4 aP; varying vec3 vC;
+      void main(){ vec3 p = aP.xyz * uScale + uOff; vec4 mv = uMV * vec4(p, 1.0); float d = -mv.z, st = aP.w * 0.5, dz = dot(p, uO), sg = dz > 0.0 ? uSf : uSd;
+        float near = smoothstep(uNear * 0.5, uNear * 2.0, d), slab = exp(-dz * dz / (sg * sg)), edge = 1.0 - smoothstep(uRad * 0.88, uRad, length(p));
+        vec3 voidC = mix(vec3(0.10,0.16,0.34), vec3(0.17,0.13,0.34), uRoman), wall = mix(vec3(0.16,0.30,0.62), vec3(0.33,0.28,0.66), uRoman), fil = mix(vec3(0.45,0.66,1.0), vec3(0.62,0.70,1.0), uRoman), node = mix(vec3(1.0,0.72,0.42), vec3(1.0,0.90,0.70), uRoman);
+        vec3 c = st < 0.75 ? voidC : st < 1.75 ? mix(wall, fil, step(1.25, st) * 0.5) : st < 2.75 ? fil : node;
+        float gain = st < 0.75 ? 0.46 : st < 1.75 ? 0.74 : st < 2.75 ? 1.0 : 0.8;
+        float back = clamp(-dz / uSd, 0.0, 1.0); c = mix(c, c * vec3(0.45, 0.55, 0.9), back);
+        float s = clamp(0.9 * uDpr * sqrt(uDist / max(d, 1e-3)), 1.0, 3.0 * uDpr);
+        /* character: every point has its own colour temperature and brightness, a few are brilliant, and whole regions lean teal or rose (the lean repeats with the cube, so it has no seam) */
+        vec3 h3 = fract(aP.xyz * vec3(0.1031, 0.1030, 0.0973)); h3 += dot(h3, h3.yzx + 33.33); float r1 = fract((h3.x + h3.y) * h3.z), r2 = fract((h3.y + h3.z) * h3.x);
+        vec3 wp = (p + uW) * 0.006135923; float reg = sin(wp.x * 2.0 + wp.y) * sin(wp.y * 2.0 - wp.z + 1.3) + 0.5 * sin(wp.z * 3.0 + wp.x - 0.7);
+        c *= mix(vec3(0.80, 1.0, 1.10), vec3(1.16, 0.93, 1.02), clamp(0.5 + 0.45 * reg, 0.0, 1.0));
+        if (st >= 1.25) c *= mix(vec3(1.12, 0.92, 0.74), vec3(0.80, 0.93, 1.18), r2);
+        float hero = step(0.988, r1), lum = 0.75 + 0.5 * r2 + 1.1 * step(0.9, r1) + 5.0 * hero; if (st >= 2.75) lum *= 1.8;
+        s *= 1.3 * (1.0 + 0.7 * hero + (st >= 2.75 ? 0.3 : 0.0));
+        vC = c * gain * lum * uK * near * slab * edge * (d > 0.0 ? 1.0 : 0.0); gl_PointSize = max(s + 0.6, 2.0) * uSz; gl_Position = slab * edge < 0.02 ? vec4(2.0,2.0,2.0,1.0) : uP * mv; }`,
+      `varying vec3 vC; void main(){ vec2 q = gl_PointCoord - 0.5; float r = length(q) * 2.0, a = 1.25 * exp(-4.5 * r * r) * smoothstep(1.0, 0.8, r); gl_FragColor = vec4(vC * a, 1.0); }`);
+    try { if (!H.webGenSource || H.noWorker) throw 0;
+      const src = H.webGenSource + '\n;' + makeBuilder.toString() + '\n;(' + workerMain.toString() + ')();';
+      const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+      const n = clamp((typeof navigator !== 'undefined' && navigator.hardwareConcurrency || 4) - 1, 1, coarse ? 2 : 6);
+      for (let i = 0; i < n; i++) { const w = new Worker(url); w.job = null; w.onmessage = (e) => { inbox.push(e.data); w.job = null; feed(); }; w.onerror = () => { const j = w.job; w.terminate(); workers = workers.filter((x) => x !== w); if (j) { queue.unshift(j); needSort = true; } }; workers.push(w); }
+    } catch (e) { workers = []; }
+  }
+
+  /* zoom levels: level n is the same web drawn 2.5ⁿ times larger. Weights always add to 1. */
+  const LC = 1.4e9, STEP = 2.5, NL = 6;
+  function levels(longLy) { const x0 = Math.log(longLy / LC) / Math.log(STEP), out = [];
+    for (let n = 0; n < NL; n++) { const x = x0 - n, w = (n === 0 ? 1 : ss(-0.6, -0.4, x)) * (n === NL - 1 ? 1 : 1 - ss(0.4, 0.6, x)); if (w > 0.003) out.push({ n, w, s: Math.pow(STEP, n) }); }
+    return out; }
+  const crispAt = (L) => ss(Math.log(1.6e9), Math.log(2.2e9), Math.log(L));
+  const turn = (v, n) => { const k = n % 3, q = [v[k], v[(k + 1) % 3], v[(k + 2) % 3]]; return n >= 3 ? [-q[0], -q[1], q[2]] : q; };
+  /* close-up sets are added as the screen covers less space. half = the longer half-side. */
+  const closeness = (half) => [1 - ss(Math.log(100), Math.log(150), Math.log(half)), 1 - ss(Math.log(55), Math.log(80), Math.log(half))];
+
+  function update(c, budgetMs) {
+    cam = c; frame++; const t0 = performance.now(); act.length = 0;
+    const half = Math.max(c.span * c.W / c.H, c.span), reach = half * 1.5 + 40, lv = levels(c.longLy);
+    /* what to have ready: the web around each visible copy's centre; then, as you come closer, detail around where you look and where the cursor points */
+    wantBase(c.target);
+    const far = c.aim && Math.hypot(c.aim[0] - c.target[0], c.aim[1] - c.target[1], c.aim[2] - c.target[2]) > 0.15 * half;
+    /* the loaded bubble: close-up detail round the place you are looking at is built ahead of need, at every zoom, and round the cursor point once you are near enough to dive there */
+    want(2, c.target, Math.min(SETS[2].rad, reach, 180), true); want(3, c.target, Math.min(SETS[3].rad, reach), half < 160);   /* the closest detail waits its turn until you are near enough to need it */
+    if (far && half < 400) { want(2, c.aim, Math.min(SETS[2].rad, reach * 0.8), true); if (half < 200) want(3, c.aim, Math.min(SETS[3].rad, reach * 0.8), true); }
+    feed();
+    let up = 0;
+    while (inbox.length && (up === 0 || performance.now() - t0 < budgetMs)) { const m = inbox.shift(), ch = chunks.get(m.key); up++; if (!ch) continue;
+      ch.buf = gl.createBuffer(); ch.job = null; gl.bindBuffer(gl.ARRAY_BUFFER, ch.buf); gl.bufferData(gl.ARRAY_BUFFER, m.out.pts, gl.STATIC_DRAW); ch.n = m.out.pts.length / 4; }
+    if (!workers.length) { while (performance.now() - t0 < budgetMs) { if (!sliced) { feed(); const j = queue.shift(); if (!j) break; sliced = { j, it: B.jobs.chunk(j) }; }
+        const x = sliced.it.next(); if (x.done) { inbox.push({ key: sliced.j.key, out: x.value }); sliced = null; } } }
+    /* drop queued work nobody is looking at any more */
+    if (frame % 30 === 0) for (let i = queue.length - 1; i >= 0; i--) { const j = queue[i]; if (!covered(SETS_cls(j.key), j.o, j.size)) { chunks.delete(j.key); queue.splice(i, 1); done.clear(); } }   /* forgetting a box must also forget that its region was asked for, or it is never asked for again */
+    /* keep memory bounded: forget loaded boxes that are far from every place of interest, oldest first */
+    if (frame % 90 === 0) { let pts = 0; chunks.forEach((ch) => { if (ch.cls > 1) pts += ch.n; });
+      if (pts > CAP) { const list = []; chunks.forEach((ch, key) => { if (!ch.buf || ch.cls < 2) return; if (covered(ch.cls, ch.o, ch.size)) ch.seen = frame; else list.push([key, ch]); });
+        list.sort((a, b) => a[1].seen - b[1].seen); for (const [key, ch] of list) { if (pts <= CAP * 0.85) break; gl.deleteBuffer(ch.buf); pts -= ch.n; chunks.delete(key); } done.clear(); }
+      if (done.size > 3000) done.clear(); }
+  }
+  const SETS_cls = (key) => +key[0];
+
+  const PMAX = 1.6, PFAR = 0.4, P0 = 1.2;
+  /* brightness of one box: what the screen needs, given the points actually loaded in that place */
+  function boxK(ch, x) {
+    let dens;
+    if (ch.size === 128) { const p = has(ch.pk); let f2 = 0, f3 = 0;
+      if (x.w1 > 0) for (let a = 0; a < 8; a++) f2 += has(ch.sub2[a]); if (x.w2 > 0) for (let a = 0; a < 8; a++) f3 += has(ch.sub3[a]);
+      dens = x.share * ((ch.cls === 0 ? 1 : p) * DENS[0] + (ch.cls === 1 ? 1 : p) * DENS[1] + x.w1 * f2 / 8 * DENS[2] + x.w2 * f3 / 8 * DENS[3]); }
+    else { const p = has(ch.pk);
+      dens = x.share * (has(ch.par0) * DENS[0] + has(ch.par1) * DENS[1] + x.w1 * (ch.cls === 2 ? 1 : p) * DENS[2] + x.w2 * (ch.cls === 3 ? 1 : p) * DENS[3]); }
+    /* More than a few points per pixel only adds haze: draw fewer of them at the same brightness rather than dimming them.
+       Past 1.6 billion ly the web is drawn in a crisper style (fewer, larger, softer dots) that every zoomed-out copy shares, so a
+       dot looks the same on both sides of a level change instead of one level being hazy and the next sparse. */
+    const ppx = dens * 1.77 * x.sd * x.mpp * x.mpp, pm = PMAX * Math.pow(PFAR / PMAX, x.crisp), pe = Math.min(ppx, pm);
+    boxF = ppx > pm ? pm / ppx : 1;
+    boxS = 1 + ((pe < P0 ? Math.min(2.4, Math.sqrt(P0 / Math.max(pe, 1e-6))) : 1) - 1) * x.crisp;
+    const k = Math.min(1, 0.11 / Math.max(pe, 1e-6)) * 1.7 / (boxS * boxS);
+    /* Too few points loaded here to carry the light (detail still on its way after a fast dive): draw the ones there are larger and
+       softer, so the web shows at once as a blurred picture that sharpens as detail arrives, instead of going dark. */
+    if (pe < 0.11) boxS *= Math.min(5, Math.sqrt(0.11 / Math.max(pe, 1e-6)));
+    return k;
+  }
+  let boxF = 1, boxS = 1;
+
+  /* views[0] = { proj }; the camera orbits cam.target at cam.dist */
+  function draw(views, alpha) {
+    if (!cam || alpha <= 0) return; const c = cam;
+    const prev = { prog: gl.getParameter(gl.CURRENT_PROGRAM), buf: gl.getParameter(gl.ARRAY_BUFFER_BINDING), blend: gl.isEnabled(gl.BLEND), src: gl.getParameter(gl.BLEND_SRC_RGB), dst: gl.getParameter(gl.BLEND_DST_RGB) };
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = 0; i < 8; i++) gl.disableVertexAttribArray(i);
+    gl.useProgram(P.p); gl.enableVertexAttribArray(P.aP);
+    gl.uniformMatrix4fv(P.u.uP, false, views[0].proj); gl.uniform1f(P.u.uScale, 1 / 256); gl.uniform1f(P.u.uDpr, c.dpr); gl.uniform1f(P.u.uRoman, c.roman ? 1 : 0);
+    let drawn = 0;
+    for (const lv of levels(c.longLy)) {
+      if (api.only != null && lv.n !== api.only) continue;
+      const r = turn(c.basis.r, lv.n), u = turn(c.basis.u, lv.n), o = turn(c.basis.o, lv.n), tn = turn(c.target, lv.n).map((v) => v / lv.s);
+      const dist = c.dist / lv.s, span = c.span / lv.s, halfW = span * c.W / c.H, half = Math.max(halfW, span), sd = Math.max(32, 0.5 * half);
+      const [w1, w2] = lv.n ? [0, 0] : closeness(half), part = [1, 1, w1, w2];
+      const sf = sd + (Math.max(sd, 0.8 * dist) - sd) * w1;   /* close in, the web in front of the focus stays until it is near the camera */
+      const x = { crisp: lv.n > 0 ? 1 : crispAt(c.longLy), share: c.quality, w1, w2, sd: (sd + sf) / 2, mpp: 2 * span / c.H * c.dpr };
+            gl.uniformMatrix4fv(P.u.uMV, false, new Float32Array([r[0], u[0], o[0], 0, r[1], u[1], o[1], 0, r[2], u[2], o[2], 0, 0, 0, -dist, 1]));   /* positions are sent relative to the target, so they stay exact however far you fly */
+      gl.uniform1f(P.u.uNear, dist * 0.04); gl.uniform1f(P.u.uDist, dist); gl.uniform1f(P.u.uSd, sd); gl.uniform1f(P.u.uSf, sf); gl.uniform3f(P.u.uW, tn[0] - Math.round(tn[0] / PER) * PER, tn[1] - Math.round(tn[1] / PER) * PER, tn[2] - Math.round(tn[2] / PER) * PER); gl.uniform3fv(P.u.uO, o);
+      for (const ch of chunks.values()) {
+        if (!ch.buf || part[ch.cls] <= 0) continue; const d = [img(ch.o[0] - tn[0]), img(ch.o[1] - tn[1]), img(ch.o[2] - tn[2])], M = 0.87 * ch.size + 12;   /* the nearest copy of this box */
+        const px = d[0] * r[0] + d[1] * r[1] + d[2] * r[2], py = d[0] * u[0] + d[1] * u[1] + d[2] * u[2], pz = d[0] * o[0] + d[1] * o[1] + d[2] * o[2];
+        const depth = dist - pz; if (pz > 1.7 * sf + M || -pz > 1.7 * sd + M || depth < -M) continue; const g = Math.max(depth, 0) / dist; if (Math.abs(px) > halfW * g + M || Math.abs(py) > span * g + M) continue;
+        const k = boxK(ch, x), n = Math.floor(ch.n * x.share * part[ch.cls] * boxF); if (!n) continue;
+        gl.uniform1f(P.u.uK, k * lv.w * alpha); gl.uniform1f(P.u.uSz, boxS); gl.uniform1f(P.u.uRad, SETS[ch.cls].rad); gl.uniform3fv(P.u.uOff, d);
+        gl.bindBuffer(gl.ARRAY_BUFFER, ch.buf); gl.vertexAttribPointer(P.aP, 4, gl.SHORT, false, 8, 0); gl.drawArrays(gl.POINTS, 0, n); drawn += n; }
+    }
+    stats.points = drawn;
+    gl.disableVertexAttribArray(P.aP);
+    gl.useProgram(prev.prog); gl.bindBuffer(gl.ARRAY_BUFFER, prev.buf); gl.blendFunc(prev.src, prev.dst); if (!prev.blend) gl.disable(gl.BLEND);
+  }
+  const stats = { points: 0 };
+  /* is every box of set cls that touches the ball (centre c, radius R) loaded? The page holds the zoom back until it is. */
+  function ready(cls, c, R) { const T = SETS[cls].size, N = PER / T; R = Math.min(R, SETS[cls].rad * 0.8);
+    for (let i = Math.floor((c[0] - R) / T); i <= Math.floor((c[0] + R) / T); i++) for (let j = Math.floor((c[1] - R) / T); j <= Math.floor((c[1] + R) / T); j++) for (let k = Math.floor((c[2] - R) / T); k <= Math.floor((c[2] + R) / T); k++) {
+      const dx = Math.max(i * T - c[0], 0, c[0] - (i + 1) * T), dy = Math.max(j * T - c[1], 0, c[1] - (j + 1) * T), dz = Math.max(k * T - c[2], 0, c[2] - (k + 1) * T); if (dx * dx + dy * dy + dz * dz > R * R) continue;
+      const ch = chunks.get(cls + ':' + wr(i, N) + ',' + wr(j, N) + ',' + wr(k, N)); if (!ch || !ch.buf) return false; }
+    return true; }
+  function status() { let built = 0, pts = 0; const cls = [0, 0, 0, 0]; chunks.forEach((c) => { cls[c.cls]++; if (c.buf) { built++; pts += c.n; } }); return { queued: queue.length + inbox.length + workers.filter((w) => w.job).length + (sliced ? 1 : 0), workers: workers.length, built, chunks: chunks.size, loaded: pts, points: stats.points, byClass: cls }; }
+  function dispose() { workers.forEach((w) => w.terminate()); workers = []; chunks.forEach((c) => c.buf && gl.deleteBuffer(c.buf)); chunks.clear(); queue.length = 0; inbox.length = 0; gl.deleteProgram(P.p); }
+  const api = { init, update, draw, dispose, status, ready, levels, only: null, dbg: () => { const o = []; chunks.forEach((c, k) => { if (c.cls > 1) o.push(k + (c.buf ? '=' + c.n : c.job ? '?' + Math.round(c.job.pri) : '!')); }); return o; } };
+  return api;
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id), canvas = $('gl');
+  const MPC = 3.0857e22, LY = 9.4607e15, DEG = Math.PI / 180, TANH = Math.tan(45 * DEG / 2), MPCLY = MPC / LY;
+  const FAR_LY = 2.0e9, HANDOFF_LY = 3e8, HOME_LY = 2.0e9, REST_LY = 2.0e9, ORBIT = Math.PI * 2 / 300;   /* one turn in five minutes */   /* longer side of the screen */
+  const COARSE = matchMedia('(pointer: coarse)').matches, HAND = /[#&]handoff=1/.test(location.hash);   /* the handoff button is hidden until integration; flight carries on at the closest zoom */
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, preserveDrawingBuffer: /[#&]shot=1/.test(location.hash), powerPreference: 'high-performance' });
+  if (!gl) { document.body.textContent = 'This needs WebGL.'; return; }
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a) => Math.hypot(a[0], a[1], a[2]), norm = (a) => { const l = len(a) || 1; return mul(a, 1 / l); };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+
+  /* camera: InfiniteSky's units and matrices */
+  const cam = { target: [0, 0, 0], ls: 0, az: 0.7, el: 0.62 };
+  let W = 1, Hh = 1, DPR = 1, roman = false, orbit = !/[#&]orbit=0/.test(location.hash), ease = 1, quality = 1, dirty = 3, pointer = null;
+  const spanM = () => Math.pow(10, cam.ls);
+  const sideK = () => 2 * Math.max(W / Hh, 1) / LY;                     /* longer side (ly) = span (m) × this */
+  const lsFor = (ly) => Math.log10(ly / sideK()), longLy = () => spanM() * sideK();
+  function camBasis() {
+    const ce = Math.cos(cam.el), se = Math.sin(cam.el), o = [ce * Math.cos(cam.az), ce * Math.sin(cam.az), se];
+    let r = cross([-o[0], -o[1], -o[2]], [0, 0, 1]); r = len(r) < 1e-6 ? [-Math.sin(cam.az), Math.cos(cam.az), 0] : norm(r);
+    return { r, u: cross(r, [-o[0], -o[1], -o[2]]), o };
+  }
+  let B = camBasis();
+  const distMpc = () => spanM() / TANH / MPC;
+  function mvMat() { const rel = mul(cam.target, -1), { r, u, o } = B; return new Float32Array([r[0], u[0], o[0], 0, r[1], u[1], o[1], 0, r[2], u[2], o[2], 0, dot(r, rel), dot(u, rel), dot(o, rel) - distMpc(), 1]); }
+  function projMat(near) { const f = 1 / TANH, a = W / Hh; return new Float32Array([f / a, 0, 0, 0, 0, f, 0, 0, 0, 0, -1, -1, 0, 0, -2 * near, 0]); }
+  const camPos = () => add(cam.target, mul(B.o, distMpc()));
+
+  /* InfiniteSky's backdrop, copied unchanged */
+  function program(vs, fs) { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, 'precision highp float;\n' + fs]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); }
+    gl.linkProgram(p); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
+    return { p, u, a: { aQ: gl.getAttribLocation(p, 'aQ') } }; }
+  const QUAD = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, QUAD); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const P_DEEP = program(`attribute vec2 aQ; varying vec2 vUv; void main(){ vUv = aQ; gl_Position = vec4(aQ, 0.0, 1.0); }`,
+    `uniform vec2 uTan; uniform vec3 uR, uU, uO; uniform float uK, uPx, uBeam; varying vec2 vUv;
+    float h(vec3 p){ p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+    vec3 layer(vec3 d, float n, float keep, float rad, float gain, float star){
+      vec3 a = abs(d); float face; vec2 uv; if (a.x > a.y && a.x > a.z) { uv = d.yz / a.x; face = d.x > 0.0 ? 1.0 : 2.0; } else if (a.y > a.z) { uv = d.xz / a.y; face = d.y > 0.0 ? 3.0 : 4.0; } else { uv = d.xy / a.z; face = d.z > 0.0 ? 5.0 : 6.0; }
+      vec2 g = uv * n, c = floor(g); vec3 key = vec3(c, face * 17.0 + n); if (h(key) > keep) return vec3(0.0);
+      vec2 o = 0.3 + 0.4 * vec2(h(key + 3.1), h(key + 7.7)); vec2 q = g - c - o; if (star < 0.5) { vec2 ax = normalize(vec2(h(key + 5.5), h(key + 9.9)) - 0.499); q = vec2(dot(q, ax), dot(q, vec2(-ax.y, ax.x)) * (1.0 + 2.6 * h(key + 2.3) * h(key + 2.3))); }
+      float px = length(q) / (n * uPx * (1.0 + dot(uv, uv) * 0.5));
+      float m = pow(h(key + 11.3), 4.0), hue = h(key + 19.9);
+      vec3 col = star > 0.5 ? (hue < 0.55 ? vec3(0.55, 0.72, 1.0) : hue < 0.8 ? vec3(1.0, 0.55, 0.36) : vec3(1.0, 0.97, 0.92))
+                            : (hue < 0.36 ? vec3(1.0, 0.45, 0.22) : hue < 0.6 ? vec3(1.0, 0.74, 0.46) : hue < 0.84 ? vec3(0.95, 0.91, 1.0) : vec3(0.55, 0.72, 1.0));
+      float r = rad * (0.75 + m * 0.9), core = exp(-px * px / (r * r)), halo = star * 0.12 * exp(-px / (r * 3.2)) * smoothstep(0.5, 0.2, length(g - c - o));
+      float beam = 0.0; if (star > 0.5 && uBeam > 0.0 && m > 0.22) { vec2 b = (g - c - o) / (n * uPx * (1.0 + dot(uv, uv) * 0.5)); float len = 9.0 + 34.0 * m; for (int i = 0; i < 3; i++) { vec2 ax = i == 0 ? vec2(0.966, 0.259) : i == 1 ? vec2(0.259, 0.966) : vec2(-0.707, 0.707); float al = abs(dot(b, ax)), ac = abs(dot(b, vec2(-ax.y, ax.x))); beam += exp(-ac * ac / 0.55) * exp(-al / (len * 0.4)) * smoothstep(len, len * 0.5, al); } beam *= uBeam * 0.22 * smoothstep(0.22, 0.6, m); }
+      return col * (core + halo + beam) * gain * (0.25 + 0.75 * m) + star * vec3(core * core * gain * 0.7);
+    }
+    void main(){ vec3 d = normalize(uR * vUv.x * uTan.x + uU * vUv.y * uTan.y - uO);
+      vec3 c = layer(d, 210.0, 0.34, 0.8, 0.2, 0.0) + layer(d, 95.0, 0.16, 1.0, 0.42, 0.0) + layer(d, 34.0, 0.07, 1.35, 0.8, 0.0) + layer(d, 7.0, 0.13, 3.2, 3.4, 1.0);
+      gl_FragColor = vec4(c * uK, 1.0); }`);
+  function drawDeep(k) { if (k < 0.01) return; const u = P_DEEP.u; gl.useProgram(P_DEEP.p);
+    gl.uniform2f(u.uTan, TANH * W / Hh, TANH); gl.uniform3fv(u.uR, B.r); gl.uniform3fv(u.uU, B.u); gl.uniform3fv(u.uO, B.o); gl.uniform1f(u.uK, k); gl.uniform1f(u.uBeam, roman ? 1 : 0); gl.uniform1f(u.uPx, 2 * TANH / Math.max(1, Hh));
+    gl.bindBuffer(gl.ARRAY_BUFFER, QUAD); for (let i = 0; i < 8; i++) gl.disableVertexAttribArray(i); gl.enableVertexAttribArray(P_DEEP.a.aQ); gl.vertexAttribPointer(P_DEEP.a.aQ, 2, gl.FLOAT, false, 8, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+  const QVS = 'attribute vec2 aQ; varying vec2 vUv; void main(){ vUv = aQ * 0.5 + 0.5; gl_Position = vec4(aQ, 0.0, 1.0); }';
+  const P_DOWN = program(QVS, 'uniform sampler2D uTex; uniform vec2 uStep; uniform float uCut; varying vec2 vUv; void main(){ vec3 c = vec3(0.0); for (int i = -1; i <= 2; i++) for (int j = -1; j <= 2; j++) c += max(texture2D(uTex, vUv + uStep * (vec2(i, j) - 0.5)).rgb - uCut, 0.0); gl_FragColor = vec4(c / 16.0, 1.0); }');
+  const P_BLUR = program(QVS, 'uniform sampler2D uTex; uniform vec2 uStep; varying vec2 vUv; void main(){ vec3 c = texture2D(uTex, vUv).rgb * 0.227; c += (texture2D(uTex, vUv + uStep * 1.385).rgb + texture2D(uTex, vUv - uStep * 1.385).rgb) * 0.316; c += (texture2D(uTex, vUv + uStep * 3.231).rgb + texture2D(uTex, vUv - uStep * 3.231).rgb) * 0.070; gl_FragColor = vec4(c, 1.0); }');
+  const P_TONE = program(QVS, 'uniform sampler2D uTex, uGlow, uWide; uniform float uG, uG2; varying vec2 vUv; void main(){ vec3 c = texture2D(uTex, vUv).rgb + texture2D(uGlow, vUv).rgb * uG + texture2D(uWide, vUv).rgb * uG2; c = max(mix(vec3(dot(c, vec3(0.3, 0.5, 0.2))), c, 1.15), 0.0); float m = max(c.r, max(c.g, c.b)); if (m > 1e-4) { float t = 1.0 - exp(-m * 1.25); vec3 h = c / m; h = mix(h, vec3(1.0), smoothstep(1.1, 4.0, m) * 0.75); c = h * t; } gl_FragColor = vec4(c, 1.0); }');
+
+  const hf = gl.getExtension('OES_texture_half_float'); gl.getExtension('OES_texture_half_float_linear'); gl.getExtension('EXT_color_buffer_half_float');
+  let texType = hf ? hf.HALF_FLOAT_OES : gl.UNSIGNED_BYTE;
+  function target() { const t = { tex: gl.createTexture(), fb: gl.createFramebuffer(), w: 0, h: 0 }; t.size = (w, h) => { if (t.w === w && t.h === h) return; t.w = w; t.h = h; gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, texType, null);
+      for (const [p, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, p, v);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.tex, 0);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE && texType !== gl.UNSIGNED_BYTE) { texType = gl.UNSIGNED_BYTE; t.w = 0; t.size(w, h); } }; return t; }
+  const hdr = target(), q1 = target(), q2 = target(), w1 = target(), w2 = target();
+  function quad(P, fb, w, h) { gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, w, h); gl.bindBuffer(gl.ARRAY_BUFFER, QUAD); gl.enableVertexAttribArray(P.a.aQ); gl.vertexAttribPointer(P.a.aQ, 2, gl.FLOAT, false, 8, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+
+  const tInit = performance.now();
+  CosmicWeb.init(gl, { WebGen, webGenSource: $('src-system-gen').textContent, coarse: COARSE, noWorker: /[#&]noworker=1/.test(location.hash) });
+  const initMs = performance.now() - tInit;
+
+  function resize() { const d = Math.min(window.devicePixelRatio || 1, COARSE ? 1.5 : 2), w = Math.max(1, Math.round(canvas.clientWidth * d)), h = Math.max(1, Math.round(canvas.clientHeight * d));
+    if (w !== canvas.width || h !== canvas.height) { const L = W > 1 ? longLy() : HOME_LY; canvas.width = w; canvas.height = h; W = w; Hh = h; DPR = d; cam.ls = lsFor(L); dirty = 3; } }
+
+  const aimPt = () => { if (!pointer) return null; const nx = pointer.x / canvas.clientWidth * 2 - 1, ny = 1 - pointer.y / canvas.clientHeight * 2, D = distMpc(); return add(cam.target, add(mul(B.r, nx * TANH * W / Hh * D), mul(B.u, ny * TANH * D))); };
+  const webCam = () => ({ target: cam.target.slice(), aim: aimPt(), basis: B, dist: distMpc(), span: spanM() / MPC, W, H: Hh, dpr: DPR, longLy: longLy(), roman, quality });
+  function render() {
+    B = camBasis(); const views = [{ mv: mvMat(), proj: projMat(distMpc() * 1e-4), dist: distMpc() }];
+    hdr.size(W, Hh); gl.bindFramebuffer(gl.FRAMEBUFFER, hdr.fb); gl.viewport(0, 0, W, Hh);
+    if (roman) gl.clearColor(0.0022, 0.0018, 0.0026, 1); else gl.clearColor(0.008, 0.012, 0.024, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST);
+    drawDeep((roman ? 1 : 0.7) * 0.6);
+    CosmicWeb.draw(views, 1);
+    gl.disable(gl.BLEND);
+    const qw = Math.max(1, W >> 2), qh = Math.max(1, Hh >> 2); q1.size(qw, qh); q2.size(qw, qh); gl.activeTexture(gl.TEXTURE0);
+    gl.useProgram(P_DOWN.p); gl.bindTexture(gl.TEXTURE_2D, hdr.tex); gl.uniform1i(P_DOWN.u.uTex, 0); gl.uniform2f(P_DOWN.u.uStep, 1 / W, 1 / Hh); gl.uniform1f(P_DOWN.u.uCut, 0.05); quad(P_DOWN, q1.fb, qw, qh);
+    gl.useProgram(P_BLUR.p); gl.uniform1i(P_BLUR.u.uTex, 0); gl.bindTexture(gl.TEXTURE_2D, q1.tex); gl.uniform2f(P_BLUR.u.uStep, 1.3 / qw, 0); quad(P_BLUR, q2.fb, qw, qh); gl.bindTexture(gl.TEXTURE_2D, q2.tex); gl.uniform2f(P_BLUR.u.uStep, 0, 1.3 / qh); quad(P_BLUR, q1.fb, qw, qh);
+    /* a second, much wider glow: the light that pools round clusters */
+    const ww = Math.max(1, W >> 4), wh = Math.max(1, Hh >> 4); w1.size(ww, wh); w2.size(ww, wh);
+    gl.useProgram(P_DOWN.p); gl.bindTexture(gl.TEXTURE_2D, q1.tex); gl.uniform2f(P_DOWN.u.uStep, 1 / qw, 1 / qh); gl.uniform1f(P_DOWN.u.uCut, 0); quad(P_DOWN, w1.fb, ww, wh);
+    gl.useProgram(P_BLUR.p); for (let i = 0; i < 2; i++) { gl.bindTexture(gl.TEXTURE_2D, w1.tex); gl.uniform2f(P_BLUR.u.uStep, 1.3 / ww, 0); quad(P_BLUR, w2.fb, ww, wh); gl.bindTexture(gl.TEXTURE_2D, w2.tex); gl.uniform2f(P_BLUR.u.uStep, 0, 1.3 / wh); quad(P_BLUR, w1.fb, ww, wh); }
+    gl.useProgram(P_TONE.p); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, q1.tex); gl.uniform1i(P_TONE.u.uGlow, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, hdr.tex); gl.uniform1i(P_TONE.u.uTex, 0); gl.uniform1f(P_TONE.u.uG, texType === gl.UNSIGNED_BYTE ? 0.3 : 0.55); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, w1.tex); gl.uniform1i(P_TONE.u.uWide, 2); gl.uniform1f(P_TONE.u.uG2, texType === gl.UNSIGNED_BYTE ? 0.42 : 0.85); gl.activeTexture(gl.TEXTURE0); quad(P_TONE, null, W, Hh);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null);
+    hud();
+  }
+
+  const fmt = (ly) => ly >= 1e9 ? (ly / 1e9).toFixed(ly >= 1e10 ? 0 : 1) + ' billion ly' : ly >= 1e6 ? Math.round(ly / 1e6) + ' million ly' : ly >= 1e3 ? Math.round(ly / 1e3) + ',000 ly' : Math.round(ly) + ' ly';
+  function hud() {
+    $('vs').textContent = fmt(longLy());
+    const at = HAND && cam.ls <= lsFor(HANDOFF_LY) + 0.012; $('hand').hidden = !at; if (at) $('state').textContent = hashFor(state());
+  }
+
+  /* handoff: integration replaces this with simply carrying on zooming */
+  const state = () => ({ target: cam.target.slice(), ls: cam.ls, az: cam.az, el: cam.el });
+  const hashFor = (s) => '#at=' + s.target.map((v) => +v.toFixed(3)).join(',') + '&ls=' + s.ls.toFixed(3) + '&az=' + s.az.toFixed(3) + '&el=' + s.el.toFixed(3);
+  function handoff(s) { window.open('' + hashFor(s), '_blank', 'noopener'); }
+  $('go').onclick = () => handoff(state());
+
+  /* movement: zoom goes toward the cursor and the camera orbits whatever it is looking at. Nothing moves unless the person (or the orbit) asks. */
+  const lsMin = () => lsFor(HANDOFF_LY), lsMax = () => lsFor(FAR_LY), still = /[#&]shot=1/.test(location.hash);
+  const rayAt = (x, y) => { const nx = x / canvas.clientWidth * 2 - 1, ny = 1 - y / canvas.clientHeight * 2, D = distMpc(); return add(mul(B.r, nx * TANH * W / Hh * D), mul(B.u, ny * TANH * D)); };
+  /* Zooming in moves the camera along the ray under the cursor. The app rests at REST_LY: closer than that a steady pull draws the view back out, and
+     scrolling in works against it down to HANDOFF_LY. The zoom is also held at the edge of the loaded bubble until the detail for the next stretch is in. */
+  const lsRest = () => lsFor(REST_LY), halfAt = (ls) => Math.pow(10, ls) / MPC * Math.max(W / Hh, 1);
+  const lsHalf = (half) => Math.log10(half * MPC / Math.max(W / Hh, 1));
+  function zoomBy(d, x, y, free) {
+    const lo = lsMin(), hi = lsMax(), rest = lsRest();
+    if (d > 0) d *= clamp((hi - cam.ls) / 0.3, 0.12, 1);   /* soft stop at the zoomed-out limit */
+    else if (cam.ls + d < rest) lastPush = performance.now();   /* any push in counts */
+    let next = clamp(cam.ls + d, lo, hi);
+    if (d < 0) { const move = (ls) => { if (x == null) return cam.target; const D0 = distMpc(), o = B.o, f = sub(rayAt(x, y), mul(o, D0)), k = Math.pow(10, ls - cam.ls); return sub(add(add(cam.target, mul(o, D0)), mul(f, 1 - k)), mul(o, D0 * k)); };
+      for (const [cls, gate] of [[2, 150], [3, 80]]) { const g = lsHalf(gate); if (next < g && !still && held2 < 5 && !CosmicWeb.ready(cls, move(next), halfAt(next) * 1.3 + 20)) { next = Math.max(next, Math.min(cam.ls, g)); const t = performance.now(); held2 += Math.min(0.1, (t - heldAt) / 1000); heldAt = t; } }
+      if (cam.ls > lsHalf(150) + 0.03) held2 = 0;   /* never hold longer than five seconds of pushing: a slow device then sees detail arrive instead of a stuck zoom */
+      const t = move(next); cam.ls = next; cam.target = t; }
+    else cam.ls = next;
+    dirty = 2;
+  }
+  let lastDrag = -1e9, lastPush = -1e9, pend = 0, held2 = 0, heldAt = 0;   /* pend: zoom still to be played out; the wheel feeds it and it is spent at a limited rate, so a zoom is a journey and not a jump */
+  let fly = null, lastTap = null, tapDown = null, moving = false, intro = null, touched = false; const held = new Set();
+  const governor = () => { const q = CosmicWeb.status().queued; return clamp(1 - q / 1800, 0.25, 1); };   /* wait for the web to be built instead of outrunning it */
+  function startFly(x, y) { pointer = { x, y }; fly = { x, y, t: 0, dur: 4.5, total: -0.42, prev: 0 }; }
+  function turn(dx, dy) { cam.az -= dx * 0.005; cam.el = clamp(cam.el + dy * 0.005, -1.55, 1.55); dirty = 2; }
+  const ptrs = new Map(); let pinch = 0;
+  canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); pinch = 0; ease = 0; fly = null; touched = true; tapDown = ptrs.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; });
+  canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') pointer = { x: e.clientX, y: e.clientY }; const p = ptrs.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    if (ptrs.size === 1) { turn(dx, dy); return; }
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch && d) zoomBy(Math.log10(pinch / d), (a.x + b.x) / 2, (a.y + b.y) / 2); pinch = d; });
+  const up = (e) => { if (e.type === 'pointerup' && tapDown && ptrs.size === 1 && Math.hypot(e.clientX - tapDown.x, e.clientY - tapDown.y) < 8 && performance.now() - tapDown.t < 350) { const now = performance.now(); if (lastTap && now - lastTap.t < 420 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) { startFly(e.clientX, e.clientY); lastTap = null; } else lastTap = { x: e.clientX, y: e.clientY, t: now }; } tapDown = null; ptrs.delete(e.pointerId); pinch = 0; if (e.pointerType !== 'mouse') pointer = null; }; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pointer = null; });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); fly = null; touched = true; pointer = { x: e.clientX, y: e.clientY }; const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY, z = clamp(dy, -240, 240) * (dy < 0 ? 0.0007 : 0.0011); if (z * pend < 0) pend = 0; pend = clamp(pend + z, -0.16, 0.3); }, { passive: false });
+  function setOrbit(v) { orbit = v; ease = 0; $('bOrbit').classList.toggle('on', v); $('bOrbit').textContent = v ? 'Orbit on' : 'Orbit off'; dirty = 2; }
+  window.addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey) return; const k = e.key.toLowerCase(); if ('wasdqe'.includes(k) && k.length === 1 || k.startsWith('arrow') || k === 'shift') { if (k.startsWith('arrow')) e.preventDefault(); held.add(k); fly = null; touched = true; } if (e.key.toLowerCase() === 'p') $('perf').hidden = !$('perf').hidden; });
+  window.addEventListener('keyup', (e) => held.delete(e.key.toLowerCase())); window.addEventListener('blur', () => held.clear());
+  function spin(dt) { if (!orbit || ptrs.size || fly || moving) return; ease = Math.min(1, ease + dt / 1.5); cam.az += ORBIT * dt * ease * ease * (3 - 2 * ease); spun = true; }
+  $('bOrbit').onclick = () => setOrbit(!orbit);
+  $('bLook').onclick = () => { roman = !roman; $('bLook').textContent = roman ? 'Roman' : 'Natural'; dirty = 3; };
+  $('bInfo').onclick = () => { $('card').hidden = !$('card').hidden; $('bInfo').classList.toggle('on', !$('card').hidden); };
+  window.addEventListener('resize', () => { dirty = 3; });
+
+  let lastT = performance.now(), frameMs = 16.7, worst = 0, worstUp = 0, gen = 0, slow = 0, drawnAt = 0, spun = false;
+  function frame(now) {
+    const gap = now - lastT; lastT = now; const dt = Math.min(0.05, gap / 1000); if (gap > worst && gen > 3) worst = gap; frameMs += (gap - frameMs) * 0.1; gen++;
+    resize(); B = camBasis();
+    { const fw = (held.has('w') || held.has('arrowup') ? 1 : 0) - (held.has('s') || held.has('arrowdown') ? 1 : 0), sd = (held.has('d') || held.has('arrowright') ? 1 : 0) - (held.has('a') || held.has('arrowleft') ? 1 : 0), ud = (held.has('e') ? 1 : 0) - (held.has('q') ? 1 : 0);
+      moving = !!(fw || sd || ud); if (moving) { const sp = (held.has('shift') ? 3 : 1) * governor() * dt, c = pointer || { x: canvas.clientWidth / 2, y: canvas.clientHeight / 2 };
+        if (fw) zoomBy(-fw * (fw > 0 ? 0.09 : 0.4) * sp, c.x, c.y); const D = distMpc() * TANH; if (sd) cam.target = add(cam.target, mul(B.r, sd * D * 0.7 * sp)); if (ud) cam.target = add(cam.target, mul(B.u, ud * D * 0.7 * sp)); dirty = 2; }
+      if (fly) { fly.t += dt * governor(); const s = Math.min(1, fly.t / fly.dur), e = s * s * (3 - 2 * s); zoomBy(fly.total * (e - fly.prev), fly.x, fly.y); fly.prev = e; if (s >= 1) fly = null; } }
+    if (Math.abs(pend) > 1e-4) { const depth = clamp((lsMax() - cam.ls) / (lsMax() - lsMin()), 0, 1), slowIn = 1 - 0.62 * depth * depth * (3 - 2 * depth), cap = (pend < 0 ? 0.13 * slowIn : 0.45) * dt,   /* the dive slows steadily all the way in */ step = clamp(pend * (1 - Math.exp(-dt * 4)), -cap, cap), c = pointer || { x: canvas.clientWidth / 2, y: canvas.clientHeight / 2 }; pend -= step; zoomBy(step, c.x, c.y); } else pend = 0;
+    /* arrival: the page opens wide, and once the close-up detail round home is loaded it settles in to the resting view by itself (any touch cancels) */
+    if (intro === null) intro = (true || still || touched || /[#&](L|ls)=/.test(location.hash)) ? false : { t: 0, go: false, from: cam.ls };
+    if (intro) { if (touched) intro = false; else { intro.t += dt; if (!intro.go && intro.t > 1.2 && ((CosmicWeb.ready(2, cam.target, 150) && CosmicWeb.ready(3, cam.target, 70)) || intro.t > 90)) { intro.go = true; intro.t = 0; }
+        if (intro.go) { const s = Math.min(1, intro.t / 5), e = s * s * s * (s * (s * 6 - 15) + 10); cam.ls = intro.from + (lsRest() - intro.from) * e; dirty = 2; if (s >= 1) intro = false; } } }
+    /* the pull back to the resting view */
+    if (ptrs.size) lastDrag = now;
+    if (!fly && !ptrs.size && now - lastDrag > 600 && cam.ls < lsRest() - 1e-4) { const gapLs = lsRest() - cam.ls, idle = clamp((now - lastPush) / 300, 0.1, 1); cam.ls = Math.min(lsRest(), cam.ls + (gapLs * 0.4 + 0.02) * idle * dt); dirty = 2; }   /* always drawn back out to the widest view, lightly while you push in, fully once you stop; turning the view holds it where it is */
+    spin(dt); B = camBasis();
+    const u0 = performance.now(); CosmicWeb.update(webCam(), 6); if (gen > 3) worstUp = Math.max(worstUp, performance.now() - u0);
+    const st = CosmicWeb.status(), sig = st.built + ':' + st.chunks;
+    /* if this device cannot keep up once building is done, draw fewer points (once per slow spell, never back up) */
+    if (!still && !st.queued && orbit && !document.hidden && frameMs > 26) { if (++slow > 120 && quality > 0.35) { quality *= 0.75; slow = 0; } } else slow = 0;
+    if (dirty > 0 || sig !== frame.sig || (spun && now - drawnAt > 30)) { frame.sig = sig; drawnAt = now; spun = false; render(); if (dirty > 0) dirty--; }   /* the slow orbit alone needs only 30 frames a second */
+    if (!$('perf').hidden) $('perf').textContent = Math.round(1000 / frameMs) + ' fps · ' + (st.points / 1e6).toFixed(1) + ' M points';
+    requestAnimationFrame(frame);
+  }
+  resize(); cam.ls = lsFor(HOME_LY);
+  { const m = (k) => { const r = new RegExp('[#&]' + k + '=([-\\d.e,]+)').exec(location.hash); return r && r[1]; };
+    if (m('at')) cam.target = m('at').split(',').map(Number); if (m('L')) cam.ls = lsFor(+m('L')); if (m('ls')) cam.ls = +m('ls'); if (m('az')) cam.az = +m('az'); if (m('el')) cam.el = +m('el'); }
+  cam.ls = clamp(cam.ls, lsMin(), lsMax());
+  window.__LF = { dbg: () => CosmicWeb.dbg(), cam, status: () => CosmicWeb.status(), set: (o) => { if (o.target) cam.target = o.target; if (o.pointer !== undefined) pointer = o.pointer; if (o.L) cam.ls = lsFor(o.L); if (o.az != null) cam.az = o.az; if (o.el != null) cam.el = o.el; if (o.roman != null) roman = o.roman; if (o.orbit != null) setOrbit(o.orbit); dirty = 3; },
+    zoom: (d, x, y) => zoomBy(d, x, y), proj: (p) => { B = camBasis(); const rel = sub(p, cam.target), z = dot(B.o, rel) - distMpc(), iz = -1 / z; return [W / 2 * (1 + dot(B.r, rel) * iz / (TANH * W / Hh)), Hh / 2 * (1 - dot(B.u, rel) * iz / TANH)]; }, hit: (x, y) => { B = camBasis(); const nx = x / canvas.clientWidth * 2 - 1, ny = 1 - y / canvas.clientHeight * 2, D = distMpc(); return add(cam.target, add(mul(B.r, nx * TANH * W / Hh * D), mul(B.u, ny * TANH * D))); }, only: (n) => { CosmicWeb.only = n; }, lum: () => { render(); gl.finish(); const px = new Uint8Array(W * Hh * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, W, Hh, gl.RGBA, gl.UNSIGNED_BYTE, px); let sum = 0, n = 0, b40 = 0, b20 = 0; for (let y = Math.floor(Hh * 0.16); y < Hh * 0.84; y += 2) for (let x = 0; x < W; x += 2) { const i = (y * W + x) * 4, m = Math.max(px[i], px[i + 1], px[i + 2]); sum += m; n++; if (m > 40) b40++; if (m > 20) b20++; } return { mean: +(sum / n).toFixed(2), p40: +(100 * b40 / n).toFixed(2), p20: +(100 * b20 / n).toFixed(2) }; }, longLy, levels: () => CosmicWeb.levels(longLy()), draw: () => { render(); gl.finish(); }, perf: () => ({ worstUp, initMs, quality }) };
+  requestAnimationFrame(frame);
+})();
+</script>
+<script>
+/* shown inside Your Pale Blue Dot (in a frame): the back button asks that page to close this one. Opened by itself, the link works as a plain link. */
+document.getElementById('back').addEventListener('click', function (e) { if (window.parent !== window) { e.preventDefault(); window.parent.postMessage('pbd-back', '*'); } });
+</script>
+</body></html>
