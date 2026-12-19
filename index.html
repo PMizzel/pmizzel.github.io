@@ -24,6 +24,7 @@
 
   #ui { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
   #copy { position: absolute; left: var(--pad); top: 10vh; width: min(calc(var(--u) * 62), 40vw); text-shadow: 0 1px 14px rgba(14,14,18,.65); }
+  h1 { white-space: nowrap; flex: none; } #titleRow { flex-wrap: nowrap; width: max-content; }
   h1 .y { opacity: .38; } h1.long { font-size: max(1.05rem, calc(var(--u) * 3.8)); }
   h1 { transition: opacity .4s ease; margin: 0; font-weight: 300; font-size: max(1.3rem, calc(var(--u) * 4.6)); letter-spacing: .15em; text-transform: uppercase; color: var(--blue); line-height: 1.2; }
   #msg:empty { display: none; }
@@ -291,7 +292,9 @@ trackEl.addEventListener('keydown', (e) => { const d = e.key === 'ArrowUp' ? 1 :
 
 /* ---------- words, link, tally ---------- */
 const headingEl = $('heading'); const paintTitle = (t) => { headingEl.textContent = ''; const y = document.createElement('span'); y.className = 'y'; y.textContent = t.charAt(0); headingEl.appendChild(y); headingEl.appendChild(document.createTextNode(t.slice(1))); headingEl.setAttribute('aria-label', t); headingEl.classList.toggle('long', t.length > 19); }; paintTitle(CONFIG.title); let shownTitle = CONFIG.title, titleTimer = 0;
-function setTitle(t) { if (t === shownTitle) return; shownTitle = t; clearTimeout(titleTimer); if (REDUCED) { paintTitle(t); return; } headingEl.style.opacity = 0; titleTimer = setTimeout(() => { paintTitle(t); headingEl.style.opacity = 1; }, 420); } 
+function fitTitle() { const h = headingEl; h.style.fontSize = ''; const left = h.getBoundingClientRect().left, pb = $('playBtn'), extra = pb && !pb.classList.contains('off') ? 62 : 0, avail = innerWidth - left - extra - Math.max(12, left * 0.6), w = h.scrollWidth;
+  if (w > avail && w > 0) h.style.fontSize = (parseFloat(getComputedStyle(h).fontSize) * avail / w).toFixed(2) + 'px'; }
+function setTitle(t) { if (t === shownTitle) return; shownTitle = t; clearTimeout(titleTimer); if (REDUCED) { paintTitle(t); fitTitle(); return; } headingEl.style.opacity = 0; titleTimer = setTimeout(() => { paintTitle(t); fitTitle(); headingEl.style.opacity = 1; }, 420); } 
 let msgStarted = false;
 function showMessage() { if (msgStarted) return; msgStarted = true; const txt = CONFIG.message;
   if (REDUCED) { msgEl.textContent = txt; msgEl.classList.add('on'); return; }
@@ -753,7 +756,7 @@ const F0 = 1 / Math.tan(17 * Math.PI / 180);
 const PIXELS = MOBILE ? 3.4e6 : 6.5e6;
 function resize() { const cw = innerWidth, ch = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2, Math.sqrt(PIXELS / (cw * ch))) * gq; W = Math.max(1, Math.round(cw * DPR)); H = Math.max(1, Math.round(ch * DPR));
   canvas.width = W; canvas.height = H; asp = cw / ch; FB = F0 * Math.min(1, asp); F = FB * fkCur; baseAnchor = anchor = asp < 1 ? CONFIG.anchorPortrait : CONFIG.anchorLandscape; if (sunOn && !cine) { const p = sunEndPose(); anchor = p.anchor; fkCur = p.fk; F = FB * fkCur; } gl.viewport(0, 0, W, H); measure(); need = true; }
-function measure() { const cw = innerWidth, ch = innerHeight, A = baseAnchor, ax = A.x * cw, ay = A.y * ch, cr = copyEl.getBoundingClientRect(), fr = footEl.getBoundingClientRect(), hr = headEl.getBoundingClientRect();
+function measure() { fitTitle(); const cw = innerWidth, ch = innerHeight, A = baseAnchor, ax = A.x * cw, ay = A.y * ch, cr = copyEl.getBoundingClientRect(), fr = footEl.getBoundingClientRect(), hr = headEl.getBoundingClientRect();
   if (hasPassage) layoutPassage(cr, fr, $('stat').getBoundingClientRect(), cw, ch);
   let r = Math.min(ax, cw - ax, ay, ch - ay) - 10; r = Math.min(r, 0.44 * Math.min(cw, ch));
   if (asp >= 1) r = Math.min(r, ax - cr.right - 24); else r = Math.min(r, ay - (hasPassage ? sagBot : cr.bottom) - 14, fr.top - ay - 14);
