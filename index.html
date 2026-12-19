@@ -250,7 +250,7 @@ function fadeAudio(ms) { const a = pbdAudio; if (!a || a.paused) return; clearIn
   fadeTimer = setInterval(() => { const k = (performance.now() - t0) / ms; if (k >= 1) { clearInterval(fadeTimer); a.pause(); a.volume = CONFIG.audioVolume; } else { try { a.volume = v0 * (1 - k); } catch (e) {} } }, 40); }
 function stopGuide() { if (!guide) return; guide = null; logDt = logD; zv = 0; fadeAudio(900); playBtn.classList.remove('playing'); playBtn.setAttribute('aria-label', 'Play: fly in to the Earth from Voyager 1'); need = true; }
 function startGuide() {
-  if (fly || cine || sunOn || plStage) return; clearInterval(fadeTimer); const a = pbdAudio;
+  if (fly || cine || sunOn || plStage) return; pbdTrack('pressed-play'); clearInterval(fadeTimer); const a = pbdAudio;
   if (a) { try { a.pause(); a.currentTime = 0; a.volume = CONFIG.audioVolume; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
   const far = focus === 'earth' && logHi() - logD < 0.05, go = () => { focus = 'earth'; introAuto = false; autoOutOn = false; userTouched = true; leveling = 1; wYaw = wPitch = 0; speedBoost = 1; logD = logDt = logHi(); zv = 0; guide.on = true; canvas.style.opacity = ''; need = true; };
   guide = { t: 0, on: false, dur: guideDur() }; playBtn.classList.add('playing'); playBtn.setAttribute('aria-label', 'Stop');
@@ -283,7 +283,7 @@ const moonBtn = $('moonBtn'); let moonWant = false;
 moonBtn.addEventListener('click', (e) => { e.stopPropagation(); if (fly || cancelT) return; const to = (focus === 'moon') ? 'earth' : 'moon'; if (guide) stopGuide();
   if (sunOn || sysStage || plStage || cine) { cancelSun(); setTimeout(() => { if (!sunOn && !cine && !fly) hop(to); }, 450); } else hop(to); });
 /* the Sun view is a plain switch: a short fade in, a short fade out; the slider is what flies out from it */
-function sunOnNow() { if (cancelT || sunOn || fly || (cine && !cine.fly) || plStage) return; if (guide) stopGuide(); canvas.style.transition = 'opacity .3s ease'; canvas.style.opacity = '0';
+function sunOnNow() { if (cancelT || sunOn || fly || (cine && !cine.fly) || plStage) return; pbdTrack('sun-view'); if (guide) stopGuide(); canvas.style.transition = 'opacity .3s ease'; canvas.style.opacity = '0';
   cancelT = setTimeout(() => { cancelT = 0; if (cine && cine.fly) { canvas.style.opacity = ''; return; } startSun(); let n = 0; while (cine && !cine.done && !cine.sys && n++ < 400) cineStep(0.25); canvas.style.opacity = ''; need = true; }, 320); }
 /* leave the Sun view at once, from any point in it: a short fade back to where it was started */
 function cancelSun() { if (cancelT || !(sunOn || sysStage || plStage || (cine && !cine.fly))) return; canvas.style.transition = 'opacity .3s ease'; canvas.style.opacity = '0';
@@ -807,7 +807,7 @@ document.addEventListener('keydown', (e) => { if (e.key === '+' || e.key === '='
 btnMoon.addEventListener('click', () => hop('moon')); btnEarth.addEventListener('click', () => hop('earth')); btnSun.addEventListener('click', () => { if (!sunOn) sunOnNow(); }); btnPluto.addEventListener('click', startPluto);
 const targetPos = (f, t) => (f === 'earth' ? [0, 0, 0] : moonPos(t));
 /* flying between the two: pull back, glide, come in again */
-function hop(to) { if (sunOn || cine) { cancelSun(); return; } if (fly || to === focus) return; const l0 = logD, l1 = to === 'moon' ? Math.log(dMin(RM) * 1.12) : Math.log(40);
+function hop(to) { if (sunOn || cine) { cancelSun(); return; } if (fly || to === focus) return; if (to === 'moon') pbdTrack('moon-view'); const l0 = logD, l1 = to === 'moon' ? Math.log(dMin(RM) * 1.12) : Math.log(40);
   fly = { from: focus, to, t0: simT, dur: REDUCED ? 0.01 : CONFIG.flightSeconds, l0, l1, lp: Math.max(Math.log(300), l0, l1), B0: B.slice(), R0: R.slice(), U0: U.slice() }; need = true; }
 function resetView() { if (fly) return; if (plStage) { plBack(false); return; } if (sunOn || cine) { cancelSun(); return; } introAuto = false; leveling = 1; wYaw = wPitch = 0; if (focus !== 'earth') { hop('earth'); return; } logDt = logHi(); speedBoost = 3.2; autoOutOn = true; need = true; }
 
@@ -986,7 +986,7 @@ function plPose(u) {
   return { T, lg, bs, an: { x: lerp(A.anchor.x, E.anchor.x, e), y: lerp(A.anchor.y, E.anchor.y, e) }, fk: lerp(A.fk, E.fk, e) }; }
 function plApply(u) { const q = plPose(u); B = q.bs[0]; R = q.bs[1]; U = q.bs[2]; orthonormalize(); logD = logDt = q.lg; cineT = q.T; anchor = q.an; fkCur = q.fk; F = FB * fkCur; cine.u = u; need = true; }
 function startPluto() {
-  if (sysStage !== 2 || cine || plStage) return; plA = poseNow(); plE = plEndPose(); plR = rotSpec(plA, plE); plAx = plSpinAxes(); plRef = simT + PL_DUR; plStage = 1;
+  if (sysStage !== 2 || cine || plStage) return; pbdTrack('found-pluto'); plA = poseNow(); plE = plEndPose(); plR = rotSpec(plA, plE); plAx = plSpinAxes(); plRef = simT + PL_DUR; plStage = 1;
   cine = { pl: true, rev: false, t: 0, dur: PL_DUR, u: 0, fly: false, done: false }; zv = 0; wYaw = wPitch = 0; dragging = false; leveling = 0; need = true; }
 function plBack(thenEnd, far) {
   if (!plStage || (cine && cine.rev)) { if (thenEnd) plPend = { far }; return; } plPend = thenEnd ? { far } : null; const u0 = cine && cine.pl ? cine.u : 1;
@@ -1000,7 +1000,7 @@ function plStep(dt) {
 const sunBtn = $('sunBtn'), sunNote = $('sunNote');
 let skyOpen = false;
 /* InfiniteSky opens over this page, in a frame of its own, and its back button closes it again; this page stops drawing meanwhile */
-function openSky() { if (skyOpen) return; if (guide) stopGuide(); else fadeAudio(600); const f = document.createElement('iframe'); f.id = 'skyFrame'; f.title = 'InfiniteSky'; f.src = CONFIG.infiniteSkyUrl; f.setAttribute('allow', 'fullscreen');
+function openSky() { if (skyOpen) return; pbdTrack('opened-infinitesky'); if (guide) stopGuide(); else fadeAudio(600); const f = document.createElement('iframe'); f.id = 'skyFrame'; f.title = 'InfiniteSky'; f.src = CONFIG.infiniteSkyUrl; f.setAttribute('allow', 'fullscreen');
   f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;background:#03050A;opacity:0;transition:opacity .5s ease'; document.body.appendChild(f); requestAnimationFrame(() => { f.style.opacity = '1'; }); skyOpen = true; }
 function closeSky() { const f = $('skyFrame'); if (!f) return; skyOpen = false; need = true; f.style.opacity = '0'; setTimeout(() => f.remove(), 450); }
 addEventListener('message', (e) => { if (e.data === 'pbd-back') closeSky(); });
@@ -1019,8 +1019,15 @@ function flyOut() { if (cine || fly) return; if (focus !== 'earth') focus = 'ear
 function ringClick(isOn, set, other) { const on = !isOn(); if (on) other(false); set(on); if (!on) return; if (sunOn || (cine && !cine.fly)) endSun(true); else flyOut(); }
 sunBtn.addEventListener('click', (e) => { e.stopPropagation(); if (cine && cine.fly) return; if (sunOn || sysStage || plStage) cancelSun(); else sunOnNow(); });
 planetBtn.addEventListener('click', () => ringClick(() => planetOn, setPlanets, () => {}));
+/* Private usage events for the GoatCounter dashboard (each at most once per page load; nothing is shown to the visitor).
+   Rows appear in the dashboard under these names: reached-earth, pressed-play, sun-view, moon-view, found-pluto, opened-infinitesky, stayed-1-minute. */
+function pbdTrack(name) {
+  if (!CONFIG.goatcounter) return; const seen = pbdTrack.seen || (pbdTrack.seen = {}); if (seen[name]) return; seen[name] = 1; let n = 0;
+  const go = () => { const g = window.goatcounter; if (g && g.count) { try { g.count({ path: name, title: name, event: true }); } catch (e) {} } else if (n++ < 60) setTimeout(go, 500); }; go();
+}
+{ let secs = 0; const iv = setInterval(() => { if (!document.hidden && ++secs >= 60) { clearInterval(iv); pbdTrack('stayed-1-minute'); } }, 1000); }
 function sunUI(dt) {
-  if (!toolsOn && focus === 'earth' && !fly && !cine && !sunOn && logD < logLo() + 0.25) toolsOn = true;
+  if (!toolsOn && focus === 'earth' && !fly && !cine && !sunOn && logD < logLo() + 0.25) { toolsOn = true; pbdTrack('reached-earth'); }
   gridBox.classList.toggle('show', toolsOn); sunBtn.setAttribute('aria-pressed', sunOn ? 'true' : 'false'); moonBtn.setAttribute('aria-pressed', (fly ? fly.to === 'moon' : focus === 'moon') && !sunOn ? 'true' : 'false');
   const sunCine = cine && !cine.fly, noteOn = sunOn && sysStage !== 3 && (!cine || cine.sys || (!cine.rev && cine.t / cine.dur > 0.62));
   sunNote.classList.toggle('on', noteOn); if (planetOn && !sunOn) need = true; copyEl.classList.toggle('sunOn', sunOn || !!sunCine);
