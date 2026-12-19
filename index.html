@@ -44,12 +44,12 @@
   #tally.on { opacity: .8; }
   #right { text-align: right; }
   #gridBox { visibility: hidden; opacity: 0; transition: opacity 1s ease, visibility 0s linear 1s; position: absolute; z-index: 3; right: var(--pad); top: max(5.5vh, env(safe-area-inset-top), calc(var(--u) * 8)); display: flex; flex-direction: column; align-items: flex-end; gap: .55em; pointer-events: none; }
-  #gridBtn, #planetBtn, #sunBtn { pointer-events: auto; cursor: pointer; display: inline-flex; align-items: center; gap: .55em; padding: .34em .85em .34em .7em; border-radius: 999px; border: 1px solid rgba(214,216,224,.26); background: rgba(20,20,26,.28); color: var(--dim);
+  #gridBtn, #planetBtn, #sunBtn, #moonBtn { pointer-events: auto; cursor: pointer; display: inline-flex; align-items: center; gap: .55em; padding: .34em .85em .34em .7em; border-radius: 999px; border: 1px solid rgba(214,216,224,.26); background: rgba(20,20,26,.28); color: var(--dim);
     font: inherit; font-size: max(.58rem, calc(var(--u) * 1.5)); letter-spacing: .12em; text-transform: uppercase; -webkit-tap-highlight-color: transparent; transition: color .3s, border-color .3s, background .3s; }
-  #gridBtn i, #planetBtn i, #sunBtn i { width: .62em; height: .62em; border-radius: 50%; border: 1px solid rgba(214,216,224,.55); transition: background .3s, border-color .3s, box-shadow .3s; }
-  #gridBtn[aria-pressed="true"], #planetBtn[aria-pressed="true"], #sunBtn[aria-pressed="true"] { color: var(--ink); border-color: rgba(185,206,242,.5); }
-  #gridBtn[aria-pressed="true"] i, #planetBtn[aria-pressed="true"] i, #sunBtn[aria-pressed="true"] i { background: var(--blue); border-color: var(--blue); box-shadow: 0 0 8px rgba(185,206,242,.6); }
-  #gridBtn:focus-visible, #planetBtn:focus-visible, #sunBtn:focus-visible { outline: 1px solid var(--blue); outline-offset: 3px; }
+  #gridBtn i, #planetBtn i, #sunBtn i, #moonBtn i { width: .62em; height: .62em; border-radius: 50%; border: 1px solid rgba(214,216,224,.55); transition: background .3s, border-color .3s, box-shadow .3s; }
+  #gridBtn[aria-pressed="true"], #planetBtn[aria-pressed="true"], #sunBtn[aria-pressed="true"], #moonBtn[aria-pressed="true"] { color: var(--ink); border-color: rgba(185,206,242,.5); }
+  #gridBtn[aria-pressed="true"] i, #planetBtn[aria-pressed="true"] i, #sunBtn[aria-pressed="true"] i, #moonBtn[aria-pressed="true"] i { background: var(--blue); border-color: var(--blue); box-shadow: 0 0 8px rgba(185,206,242,.6); }
+  #gridBtn:focus-visible, #planetBtn:focus-visible, #sunBtn:focus-visible, #moonBtn:focus-visible { outline: 1px solid var(--blue); outline-offset: 3px; }
   #gridBox.show { visibility: visible; opacity: 1; transition: opacity 1s ease; }
   #sunBtn { border-color: rgba(247,205,140,.38); }
   #sunBtn[aria-pressed="true"] { border-color: rgba(247,205,140,.7); } #sunBtn[aria-pressed="true"] i { background: #f6cf8e; border-color: #f6cf8e; box-shadow: 0 0 9px rgba(247,205,140,.75); }
@@ -150,7 +150,7 @@
 </div>
 <div id="track" class="off" role="slider" tabindex="0" aria-label="Distance from Earth" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="ln"></span><span class="th"></span></div>
 <div id="planetLbls"></div>
-<div id="gridBox"><button id="sunBtn" type="button" aria-pressed="false" aria-label="View the Earth with the Sun, to scale"><i></i>View w/ Sun</button></div>
+<div id="gridBox"><button id="sunBtn" type="button" aria-pressed="false" aria-label="View the Earth with the Sun, to scale"><i></i>View w/ Sun</button><button id="moonBtn" type="button" aria-pressed="false" aria-label="Fly to the Moon, or back to the Earth"><i></i>View Moon</button></div>
 <button class="hop" id="toMoon" type="button" aria-label="Fly to the Moon"></button>
 <button class="hop" id="toEarth" type="button" aria-label="Fly back to Earth"></button>
 <button class="hop" id="toSun" type="button" aria-label="Fly out to see the Sun"></button>
@@ -276,8 +276,12 @@ function sunScrub(l) {   // with the Sun on, the slider runs the flight out forw
   if (!(cine && cine.sys && !cine.rev)) return;
   if (l >= outZ.logD) { cine.t = cine.dur; sysStep(0); logDt = l; scrubUntil = performance.now() + 500; return; }
   let a = 0, b = OUT.tot; for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (outPose(m).lg < l) a = m; else b = m; } cine.t = a; cine.hold = true; sysStep(0); }
-function trSet(e) { if (!trM) return; const r = trackEl.getBoundingClientRect(), p = 1 - clamp((e.clientY - r.top) / r.height, 0, 1), l = trLo + p * (trHi - trLo); if (guide) stopGuide(); else fadeAudio(900); introAuto = false; autoOutOn = false; userTouched = true; need = true;
+function trSet(e) { if (!trM) return; sunLt = null; const r = trackEl.getBoundingClientRect(), p = 1 - clamp((e.clientY - r.top) / r.height, 0, 1), l = trLo + p * (trHi - trLo); if (guide) stopGuide(); else fadeAudio(900); introAuto = false; autoOutOn = false; userTouched = true; need = true;
   if (trM === 2) sunScrub(l); else { logDt = l; scrubUntil = performance.now() + 500; } }
+/* View Moon: on flies to the Moon, off flies back to the Earth */
+const moonBtn = $('moonBtn'); let moonWant = false;
+moonBtn.addEventListener('click', (e) => { e.stopPropagation(); if (fly || cancelT) return; const to = (focus === 'moon') ? 'earth' : 'moon'; if (guide) stopGuide();
+  if (sunOn || sysStage || plStage || cine) { cancelSun(); setTimeout(() => { if (!sunOn && !cine && !fly) hop(to); }, 450); } else hop(to); });
 /* the Sun view is a plain switch: a short fade in, a short fade out; the slider is what flies out from it */
 function sunOnNow() { if (cancelT || sunOn || fly || (cine && !cine.fly) || plStage) return; if (guide) stopGuide(); canvas.style.transition = 'opacity .3s ease'; canvas.style.opacity = '0';
   cancelT = setTimeout(() => { cancelT = 0; if (cine && cine.fly) { canvas.style.opacity = ''; return; } startSun(); let n = 0; while (cine && !cine.done && !cine.sys && n++ < 400) cineStep(0.25); canvas.style.opacity = ''; need = true; }, 320); }
@@ -773,7 +777,9 @@ const logLo = () => (plStage === 2 ? Math.log(dMin(RP)) : sysStage === 2 ? outZ.
 let introAuto = !REDUCED && CONFIG.introDrift, userTouched = false, speedBoost = 1, zv = 0, autoOutOn = false, atFar = false, hiLast = 0;
 const outD = () => 1 + CONFIG.autoOutMiles / MILE;
 function startAutoOut() { autoOutOn = true; logDt = logHi(); speedBoost = 3.2; need = true; }
-function zoomBy(f) { if (fly || (cine && !cine.done)) return; userTouched = true; if (guide) stopGuide();
+let sunLt = null;
+function zoomBy(f) { if (sunOn && !plStage && !cancelT && trM === 2) { userTouched = true; sunLt = clamp((sunLt == null ? logD : sunLt) + Math.log(f), trLo, trHi); need = true; return; }
+  if (fly || (cine && !cine.done)) return; userTouched = true; if (guide) stopGuide();
   if (autoOutOn) { if (f >= 1) return; autoOutOn = false; logDt = logD; }       // scrolling back in takes the wheel back
   speedBoost = 1; logDt = clamp(logDt + Math.log(f), logLo(), logHi()); need = true;
   if (CONFIG.autoOutMiles > 0 && f > 1 && focus === 'earth' && logDt > Math.log(outD())) startAutoOut(); }
@@ -788,7 +794,8 @@ canvas.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' &&
   if (pts.size === 2) { dragging = false; const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); logD0 = logDt; } });
 canvas.addEventListener('pointermove', (e) => { const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
   if (downXY && Math.hypot(e.clientX - downXY.x, e.clientY - downXY.y) > 8) tapMoved = true;
-  if (pts.size === 2 && pinch0 > 0 && !fly) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); userTouched = true; if (guide) stopGuide(); const want = clamp(logD0 + Math.log(pinch0 / Math.max(d, 1)), logLo(), logHi());
+  if (pts.size === 2 && pinch0 > 0 && sunOn && !plStage && trM === 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); userTouched = true; sunLt = clamp(logD0 + Math.log(pinch0 / Math.max(d, 1)), trLo, trHi); need = true; }
+  else if (pts.size === 2 && pinch0 > 0 && !fly) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); userTouched = true; if (guide) stopGuide(); const want = clamp(logD0 + Math.log(pinch0 / Math.max(d, 1)), logLo(), logHi());
     if (autoOutOn) { if (want < logD - 0.05) { autoOutOn = false; speedBoost = 1; logDt = want; } } else { speedBoost = 1; logDt = want; if (CONFIG.autoOutMiles > 0 && want > logD + 1e-6 && focus === 'earth' && want > Math.log(outD())) startAutoOut(); } need = true; }
   else if (pts.size === 1 && dragging) { const now = performance.now(), dtm = Math.max(0.004, (now - lastMoveT) / 1000); lastMoveT = now; const yaw = -dx * TURN, pitch = -dy * TURN; turn(yaw, pitch);
     wYaw += (yaw / dtm - wYaw) * 0.4; wPitch += (pitch / dtm - wPitch) * 0.4; } });
@@ -800,7 +807,7 @@ document.addEventListener('keydown', (e) => { if (e.key === '+' || e.key === '='
 btnMoon.addEventListener('click', () => hop('moon')); btnEarth.addEventListener('click', () => hop('earth')); btnSun.addEventListener('click', () => { if (!sunOn) sunOnNow(); }); btnPluto.addEventListener('click', startPluto);
 const targetPos = (f, t) => (f === 'earth' ? [0, 0, 0] : moonPos(t));
 /* flying between the two: pull back, glide, come in again */
-function hop(to) { if (sunOn || cine) { endSun(); return; } if (fly || to === focus) return; const l0 = logD, l1 = to === 'moon' ? Math.log(dMin(RM) * 1.12) : Math.log(40);
+function hop(to) { if (sunOn || cine) { cancelSun(); return; } if (fly || to === focus) return; const l0 = logD, l1 = to === 'moon' ? Math.log(dMin(RM) * 1.12) : Math.log(40);
   fly = { from: focus, to, t0: simT, dur: REDUCED ? 0.01 : CONFIG.flightSeconds, l0, l1, lp: Math.max(Math.log(300), l0, l1), B0: B.slice(), R0: R.slice(), U0: U.slice() }; need = true; }
 function resetView() { if (fly) return; if (plStage) { plBack(false); return; } if (sunOn || cine) { cancelSun(); return; } introAuto = false; leveling = 1; wYaw = wPitch = 0; if (focus !== 'earth') { hop('earth'); return; } logDt = logHi(); speedBoost = 3.2; autoOutOn = true; need = true; }
 
@@ -1014,7 +1021,7 @@ sunBtn.addEventListener('click', (e) => { e.stopPropagation(); if (cine && cine.
 planetBtn.addEventListener('click', () => ringClick(() => planetOn, setPlanets, () => {}));
 function sunUI(dt) {
   if (!toolsOn && focus === 'earth' && !fly && !cine && !sunOn && logD < logLo() + 0.25) toolsOn = true;
-  gridBox.classList.toggle('show', toolsOn); sunBtn.setAttribute('aria-pressed', sunOn ? 'true' : 'false');
+  gridBox.classList.toggle('show', toolsOn); sunBtn.setAttribute('aria-pressed', sunOn ? 'true' : 'false'); moonBtn.setAttribute('aria-pressed', (fly ? fly.to === 'moon' : focus === 'moon') && !sunOn ? 'true' : 'false');
   const sunCine = cine && !cine.fly, noteOn = sunOn && sysStage !== 3 && (!cine || cine.sys || (!cine.rev && cine.t / cine.dur > 0.62));
   sunNote.classList.toggle('on', noteOn); if (planetOn && !sunOn) need = true; copyEl.classList.toggle('sunOn', sunOn || !!sunCine);
   if (sunOn && !cine && rec && !sysStage) { sunNote.dataset.s = 'a'; }
@@ -1087,6 +1094,7 @@ function frame(now) {
   setTitle((plStage === 2 || (cine && cine.pl && cine.u > 0.8)) ? CONFIG.titlePluto : focus === 'moon' && !fly ? CONFIG.titleMoon : CONFIG.title);
   const out = render(T, D);
   trackUI();
+  if (sunLt != null) { if (!sunOn || plStage || trM !== 2) sunLt = null; else if (sysStage === 2 && !cine && sunLt >= outZ.logD - 0.9) { logDt = sunLt; scrubUntil = now + 400; sunLt = null; } else { const d = sunLt - logD; if (Math.abs(d) < 0.004) { sunScrub(sunLt); sunLt = null; } else sunScrub(logD + d * (1 - Math.exp(-dt * 6))); need = true; } }
   const Cw = add(T, mul(B, D)), miNow = Math.max(0, (len(Cw) - 1) * MILE), txt = fmtMiles(miNow); if (txt !== lastMeter) { lastMeter = txt; meterEl.textContent = txt; setLight(miNow); }
   const other = (fly ? null : focus === 'earth' ? 'moon' : 'earth'), eC = toView(sub([0, 0, 0], VIEW.C)), mC = toView(sub(moonPos(simT), VIEW.C));
   const sepPx = out.moon && out.earth ? Math.hypot((out.moon.pos.x - out.earth.pos.x) * innerWidth * 0.5, (out.moon.pos.y - out.earth.pos.y) * innerHeight * 0.5) : 999;
