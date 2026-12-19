@@ -63,6 +63,18 @@
   #soon { position: fixed; z-index: 9; left: 50%; top: 50%; transform: translate(-50%, -46%); padding: 1.1em 1.9em; border-radius: 14px; background: rgba(6,8,13,.78); border: 1px solid rgba(170,190,230,.28); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); text-align: center; opacity: 0; pointer-events: none; transition: opacity .5s ease, transform .5s ease; color: var(--ink); letter-spacing: .08em; }
   #soon b { display: block; font-weight: 400; font-size: max(1rem, calc(var(--u) * 3)); } #soon span { display: block; margin-top: .35em; font-size: max(.72rem, calc(var(--u) * 2)); color: var(--dim); text-transform: uppercase; letter-spacing: .22em; }
   #soon.on { opacity: 1; transform: translate(-50%, -50%); pointer-events: auto; }
+  #orbLbl { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .45s ease; will-change: transform, opacity; }
+  #orbLbl.on { opacity: 1; }
+  #orbLbl i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #f4e7c4; box-shadow: 0 0 10px rgba(244,231,196,.9); }
+  #orbLbl p { position: absolute; left: 14px; bottom: 8px; margin: 0; padding: 0 0 0 10px; border-left: 1px solid rgba(244,231,196,.55); white-space: nowrap; text-shadow: 0 1px 10px rgba(8,8,12,.95), 0 0 2px rgba(8,8,12,.8); }
+  #orbLbl.lft p { left: auto; right: 14px; padding: 0 10px 0 0; border-left: 0; border-right: 1px solid rgba(244,231,196,.55); text-align: right; }
+  #orbLbl b { display: block; font-weight: 400; color: #f6ecd2; font-size: max(.72rem, calc(var(--u) * 1.9)); letter-spacing: .3em; text-transform: uppercase; line-height: 1.5; }
+  #orbLbl span { display: block; color: var(--dim); font-size: max(.62rem, calc(var(--u) * 1.5)); letter-spacing: .08em; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  #enjoy { position: absolute; z-index: 4; left: 50%; bottom: max(84px, 13vh); transform: translate(-50%, 8px); display: flex; align-items: center; gap: .65em; padding: .7em 1.25em; min-height: 44px; border-radius: 999px; border: 1px solid rgba(170,196,236,.5); background: rgba(8,10,16,.5); color: var(--ink); font: inherit; font-size: max(.74rem, calc(var(--u) * 1.9)); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; cursor: pointer; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 1.2s ease, transform 1.2s ease, visibility 0s linear 1.2s, border-color .3s, background .3s; -webkit-tap-highlight-color: transparent; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  #enjoy.on { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, 0); transition: opacity 1.2s ease, transform 1.2s ease, border-color .3s, background .3s; }
+  #enjoy:hover, #enjoy:focus-visible { border-color: var(--blue); background: rgba(170,196,236,.16); outline: none; }
+  #enjoy svg { width: 15px; height: 15px; color: var(--blue); flex: none; } #enjoy.thanks { pointer-events: none; border-color: rgba(170,196,236,.25); } #enjoy.thanks svg path { fill: currentColor; }
+  @media (min-aspect-ratio: 1/1) { #enjoy { left: var(--pad); bottom: max(92px, 17vh); transform: translate(0, 8px); } #enjoy.on { transform: translate(0, 0); } }
   #planetLbls { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
   #planetLbls .pl { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; color: #ecdcb4; font-size: max(.62rem, calc(var(--u) * 1.65)); text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 8px rgba(14,14,18,.85); }
   #sunNote, #hint, #msg { display: none !important; }
@@ -150,6 +162,8 @@
 </div>
 <div id="track" class="off" role="slider" tabindex="0" aria-label="Distance from Earth" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="ln"></span><span class="th"></span></div>
 <div id="planetLbls"></div>
+<div id="orbLbl" aria-hidden="true"><i></i><p><b></b><span></span></p></div>
+<button id="enjoy" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.7S2.2 10.2 2.2 6.3A3.1 3.1 0 0 1 8 4.7a3.1 3.1 0 0 1 5.8 1.6c0 3.9-5.8 7.4-5.8 7.4z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><span>Click if you enjoyed</span></button>
 <div id="gridBox"><button id="sunBtn" type="button" aria-pressed="false" aria-label="View the Earth with the Sun, to scale"><i></i>View w/ Sun</button><button id="moonBtn" type="button" aria-pressed="false" aria-label="Fly to the Moon, or back to the Earth"><i></i>View Moon</button></div>
 <button class="hop" id="toMoon" type="button" aria-label="Fly to the Moon"></button>
 <button class="hop" id="toEarth" type="button" aria-label="Fly back to Earth"></button>
@@ -248,26 +262,39 @@ const playBtn = $('playBtn'), trackEl = $('track');
 const guideDur = () => (pbdAudio && isFinite(pbdAudio.duration) && pbdAudio.duration > 5 ? pbdAudio.duration : CONFIG.playSeconds);
 function fadeAudio(ms) { const a = pbdAudio; if (!a || a.paused) return; clearInterval(fadeTimer); const v0 = a.volume, t0 = performance.now();   // (iPhones ignore volume changes: there the sound simply stops at the end of the fade)
   fadeTimer = setInterval(() => { const k = (performance.now() - t0) / ms; if (k >= 1) { clearInterval(fadeTimer); a.pause(); a.volume = CONFIG.audioVolume; } else { try { a.volume = v0 * (1 - k); } catch (e) {} } }, 40); }
-function stopGuide() { if (!guide) return; guide = null; logDt = logD; zv = 0; fadeAudio(900); playBtn.classList.remove('playing'); playBtn.setAttribute('aria-label', 'Play: fly in to the Earth from Voyager 1'); need = true; }
+function stopGuide() { guideWant = false; if (!guide) return; guide = null; if (pbdAudio && pbdAudio.muted) { try { pbdAudio.pause(); pbdAudio.muted = false; } catch (e) {} } logDt = logD; zv = 0; fadeAudio(900); playBtn.classList.remove('playing'); playBtn.setAttribute('aria-label', 'Play: fly in to the Earth from Voyager 1'); need = true; }
+let guideWant = false;
+function beginFlight() { const a = pbdAudio; if (!guide) return; if (a) { try { a.pause(); a.muted = false; a.currentTime = 0; a.volume = CONFIG.audioVolume; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+  focus = 'earth'; speedBoost = 1; logD = logDt = logHi(); zv = 0; guide.t = 0; guide.on = true; need = true; }
 function startGuide() {
-  if (fly || cine || sunOn || plStage) return; pbdTrack('pressed-play'); clearInterval(fadeTimer); const a = pbdAudio;
-  if (a) { try { a.pause(); a.currentTime = 0; a.volume = CONFIG.audioVolume; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
-  const far = focus === 'earth' && logHi() - logD < 0.05, go = () => { focus = 'earth'; introAuto = false; autoOutOn = false; userTouched = true; leveling = 1; wYaw = wPitch = 0; speedBoost = 1; logD = logDt = logHi(); zv = 0; guide.on = true; canvas.style.opacity = ''; need = true; };
-  guide = { t: 0, on: false, dur: guideDur() }; playBtn.classList.add('playing'); playBtn.setAttribute('aria-label', 'Stop');
-  if (far || REDUCED) go(); else { canvas.style.transition = 'opacity .32s ease'; canvas.style.opacity = '0'; setTimeout(() => { if (guide) go(); else canvas.style.opacity = ''; }, 340); } }
+  if (cine || plStage || fly) return; const a = pbdAudio;
+  if (focus !== 'earth') { guideWant = true; if (a) { try { a.muted = true; const p = a.play(); if (p && p.then) p.then(() => { if (!(guide && guide.on)) { a.pause(); a.muted = false; } }, () => { a.muted = false; }); } catch (e) {} } hop('earth'); return; }   /* from the Moon: fly home first, then begin */
+  pbdTrack('pressed-play'); clearInterval(fadeTimer); hideEnjoy(); introAuto = false; autoOutOn = false; userTouched = true; leveling = 1; wYaw = wPitch = 0; zv = 0; atFar = false;
+  const gap = logHi() - logD; guide = { t: 0, on: false, dur: guideDur(), out: gap > 0.05 && !REDUCED ? { l0: logD, t: 0, dur: clamp(1.3 + 0.27 * gap, 1.5, 4.8) } : null };
+  playBtn.classList.add('playing'); playBtn.setAttribute('aria-label', 'Stop');
+  if (!guide.out) { beginFlight(); return; }
+  /* phones only let sound start from a tap: start it silently now so that it may start properly when the view has pulled back */
+  if (a) { try { a.pause(); a.muted = true; const p = a.play(); if (p && p.then) p.then(() => { if (!(guide && guide.on)) { a.pause(); a.muted = false; } }, () => { a.muted = false; }); } catch (e) {} } }
 playBtn.addEventListener('click', (e) => { e.stopPropagation(); if (guide) stopGuide(); else startGuide(); });
-if (pbdAudio) pbdAudio.addEventListener('ended', () => { playBtn.classList.remove('playing'); });
+if (pbdAudio) pbdAudio.addEventListener('ended', () => { playBtn.classList.remove('playing'); if (!pbdAudio.muted) showEnjoy(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && guide) stopGuide(); });
 function guideStep(dt, lo, hi) {   // called every frame while playing
+  if (guide.out) { const o = guide.out; o.t += dt; const s = clamp(o.t / o.dur, 0, 1); logD = logDt = o.l0 + (hi - o.l0) * ease(s); zv = 0; atFar = false; if (s >= 1) { guide.out = null; beginFlight(); } return; }
   if (!guide.on) return; const a = pbdAudio; guide.dur = guideDur(); guide.t = a && !a.paused && a.currentTime > 0 ? a.currentTime : guide.t + dt;
   const u = clamp(guide.t / (guide.dur * 0.97), 0, 1), e = 0.72 * u + 0.28 * ease(u); logD = logDt = hi + (lo - hi) * e; zv = 0; atFar = false;
-  if (u >= 1) { guide = null; if (!a || a.paused || a.ended) playBtn.classList.remove('playing'); playBtn.setAttribute('aria-label', 'Play: fly in to the Earth from Voyager 1'); } }
+  if (u >= 1) { guide = null; if (!a) showEnjoy(); if (!a || a.paused || a.ended) playBtn.classList.remove('playing'); playBtn.setAttribute('aria-label', 'Play: fly in to the Earth from Voyager 1'); } }
+/* ---------- "Click if you enjoyed": shown once, when the sound has played to its end; one click a visit ---------- */
+const enjoyEl = $('enjoy'); let enjoyDone = false, enjoyT = 0; try { enjoyDone = sessionStorage.getItem('pbdEnjoyed') === '1'; } catch (e) {}
+function showEnjoy() { if (enjoyDone || enjoyEl.classList.contains('on')) return; enjoyEl.classList.add('on'); clearTimeout(enjoyT); enjoyT = setTimeout(hideEnjoy, 40000); }
+function hideEnjoy() { clearTimeout(enjoyT); if (!enjoyEl.classList.contains('thanks')) enjoyEl.classList.remove('on'); }
+enjoyEl.addEventListener('click', (e) => { e.stopPropagation(); if (enjoyDone) return; enjoyDone = true; try { sessionStorage.setItem('pbdEnjoyed', '1'); } catch (x) {} pbdTrack('enjoyed');
+  enjoyEl.classList.add('thanks'); enjoyEl.querySelector('span').textContent = 'Thank you'; clearTimeout(enjoyT); setTimeout(() => { enjoyEl.classList.remove('on'); enjoyEl.classList.remove('thanks'); }, 2200); });
 /* ---------- the distance slider: Earth at the bottom, Voyager 1 at the top, on a scale where each step up is ten times farther ---------- */
 const trTh = trackEl.querySelector('.th');
 let trDrag = false, trLo = 0, trHi = 1, trM = 0, cancelT = 0;
-const trMode = () => (fly || plStage || sysStage === 3 || cancelT || (cine && (cine.rev || cine.fly || cine.pl)) ? 0 : sunOn ? 2 : (focus === 'earth' && !cine ? 1 : 0));
+const trMode = () => (fly || plStage || cine ? 0 : focus === 'earth' ? 1 : 0);
 function trackUI() {
-  trM = trMode(); trackEl.classList.toggle('off', !trM); playBtn.classList.toggle('off', trM !== 1 && !guide); if (!trM) { trDrag = false; return; }
+  trM = trMode(); trackEl.classList.toggle('off', !trM); playBtn.classList.toggle('off', !!plStage); if (!trM) { trDrag = false; return; }
   if (trM === 1) { trLo = logLo(); trHi = logHi(); } else { trLo = sysStage && outA ? outA.logD : Math.min(logD, sunEndPose().logD); trHi = Math.log(1 + liveMiles() / MILE); }
   const k = clamp((logD - trLo) / (trHi - trLo), 0, 1); trTh.style.top = (100 * (1 - k)).toFixed(2) + '%'; trackEl.setAttribute('aria-valuenow', String(Math.round(100 * k))); }
 function sunScrub(l) {   // with the Sun on, the slider runs the flight out forwards and backwards, then zooms on out to Voyager 1
@@ -280,15 +307,10 @@ function trSet(e) { if (!trM) return; sunLt = null; const r = trackEl.getBoundin
   if (trM === 2) sunScrub(l); else { logDt = l; scrubUntil = performance.now() + 500; } }
 /* View Moon: on flies to the Moon, off flies back to the Earth */
 const moonBtn = $('moonBtn'); let moonWant = false;
-moonBtn.addEventListener('click', (e) => { e.stopPropagation(); if (fly || cancelT) return; const to = (focus === 'moon') ? 'earth' : 'moon'; if (guide) stopGuide();
-  if (sunOn || sysStage || plStage || cine) { cancelSun(); setTimeout(() => { if (!sunOn && !cine && !fly) hop(to); }, 450); } else hop(to); });
-/* the Sun view is a plain switch: a short fade in, a short fade out; the slider is what flies out from it */
-function sunOnNow() { if (cancelT || sunOn || fly || (cine && !cine.fly) || plStage) return; pbdTrack('sun-view'); if (guide) stopGuide(); canvas.style.transition = 'opacity .3s ease'; canvas.style.opacity = '0';
-  cancelT = setTimeout(() => { cancelT = 0; if (cine && cine.fly) { canvas.style.opacity = ''; return; } startSun(); let n = 0; while (cine && !cine.done && !cine.sys && n++ < 400) cineStep(0.25); canvas.style.opacity = ''; need = true; }, 320); }
-/* leave the Sun view at once, from any point in it: a short fade back to where it was started */
-function cancelSun() { if (cancelT || !(sunOn || sysStage || plStage || (cine && !cine.fly))) return; canvas.style.transition = 'opacity .3s ease'; canvas.style.opacity = '0';
-  cancelT = setTimeout(() => { const p = sunStart || farPose(); cine = null; rec = null; sysStage = 0; plStage = 0; plPend = null; sysPend = false; sunOn = false; SUN_L = SHOT.L; sunQ = 0; ringW = 0; focus = 'earth';
-    B = p.B.slice(); R = p.R.slice(); U = p.U.slice(); orthonormalize(); logD = logDt = p.logD; anchor = { x: baseAnchor.x, y: baseAnchor.y }; fkCur = 1; F = FB; zv = 0; wYaw = wPitch = 0; hiLast = 0; atFar = false; canvas.style.opacity = ''; cancelT = 0; need = true; }, 320); }
+moonBtn.addEventListener('click', (e) => { e.stopPropagation(); if (fly || plStage || cine) return; const to = (focus === 'moon') ? 'earth' : 'moon'; if (guide) stopGuide(); hop(to); });
+/* View w/ Sun is a plain switch: the Sun brightens slowly where it stands, the planets' orbits with it, and fades away again when switched off */
+function sunOnNow() { if (plStage || cine) return; pbdTrack('sun-view'); sunOn = true; need = true; }
+function cancelSun() { if (plStage) { plBack(true, false); return; } sunOn = false; need = true; }
 trackEl.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); trDrag = true; try { trackEl.setPointerCapture(e.pointerId); } catch (x) {} trSet(e); });
 trackEl.addEventListener('pointermove', (e) => { if (trDrag) { e.preventDefault(); trSet(e); } });
 ['pointerup', 'pointercancel'].forEach((n) => trackEl.addEventListener(n, () => { trDrag = false; }));
@@ -598,7 +620,7 @@ function buildPlanets() {
     for (let k = 0; k < ORB_K; k++) { const A = p.pts[k], B = p.pts[(k + 1) % ORB_K]; v.push(A[0], A[1], A[2], 1, B[0], B[1], B[2], 1); n += 2; } });
   /* a second copy of the orbits, tipped so that the plane holds the Sun where the page keeps it (SUNW): used when the camera flies out to the Sun */
   { const sp = [(-EH[0] * cr + EH[1] * sr) * AU_R, (-EH[0] * sr - EH[1] * cr) * AU_R, -EH[2] * AU_R]; SUN_AU = len(sp); const a0 = nrm(sp); let kx = cross(a0, SUNW); const th = Math.acos(clamp(dot(a0, SUNW), -1, 1)); kx = len(kx) < 1e-6 ? [0, 0, 1] : nrm(kx);
-    PL_KX = kx; PL_TH = th; ECL_N = rotAbout([0, 0, 1], kx, th); PLANETS.forEach((p) => { p.startS = n; const q = p.pts.map((P) => rotAbout(P, kx, th)); for (let k = 0; k < ORB_K; k++) { const A = q[k], B = q[(k + 1) % ORB_K]; v.push(A[0], A[1], A[2], 1, B[0], B[1], B[2], 1); n += 2; } }); }
+    PL_KX = kx; PL_TH = th; ECL_N = rotAbout([0, 0, 1], kx, th); PLANETS.forEach((p) => { p.startS = n; const q = p.ptsS = p.pts.map((P) => rotAbout(P, kx, th)); for (let k = 0; k < ORB_K; k++) { const A = q[k], B = q[(k + 1) % ORB_K]; v.push(A[0], A[1], A[2], 1, B[0], B[1], B[2], 1); n += 2; } }); }
   { const p = PLANETS[8], M = ((276.624 * D2R) - p.varpi), w = p.varpi - p.node; let E = M + p.e * Math.sin(M); for (let i = 0; i < 12; i++) E -= (E - p.e * Math.sin(E) - M) / (1 - p.e * Math.cos(E));   // Pluto on 17 Dec 2026 (J2000 elements)
     const xp = p.a * (Math.cos(E) - p.e), yp = p.a * Math.sqrt(1 - p.e * p.e) * Math.sin(E), cw = Math.cos(w), sw = Math.sin(w), ci = Math.cos(p.inc), si = Math.sin(p.inc), cn = Math.cos(p.node), sn = Math.sin(p.node),
       x1 = xp * cw - yp * sw, y1 = xp * sw + yp * cw, y2 = y1 * ci, z2 = y1 * si, X = x1 * cn - y2 * sn, Y = x1 * sn + y2 * cn, dx = X - EH[0], dy = Y - EH[1], dz = z2 - EH[2];
@@ -623,14 +645,15 @@ function drawPlanets(dE, eC, mC) {
   const u = gridPrep(eC, mC); gl.bindBuffer(gl.ARRAY_BUFFER, orbBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0);
   gl.uniform3fv(u('uCol'), PLANET_RGB); gl.uniform1f(u('uNear'), 0.004 * LH); gl.uniform1f(u('uH'), 1e12); gl.uniform2f(u('uFd'), 1e12, 2e12); gl.uniform3f(u('uArc'), 1, 0, 4);
   PLANETS.forEach((p) => { const al = planetAlpha(p, dE); if (al < 0.01) return; gl.uniform1f(u('uAlpha'), PLANET_ALPHA * al); gl.drawArrays(gl.LINES, p.start, ORB_K * 2); }); }
-/* the flight out to the Sun: the Moon's orbit first, then Mercury, Venus and Earth around the Sun */
+/* with the Sun on: the Moon's orbit round the Earth, and the planets' orbits round the Sun, each showing when the view is wide enough to hold it */
+const orbAlpha = (p, dE) => { const a = p.a * AU_R; return smooth01((dE - 0.5 * a) / (0.55 * a)) * smooth01((a / dE - 0.0032) / 0.009); }; const orbGlow = PLANETS.map(() => 0); let orbHover = -1;
 function drawSys(dE, eC, mC) {
   const u = gridPrep(eC, mC); gl.enableVertexAttribArray(0);
   const lg = Math.log(Math.max(dE, 1)), ma = smooth01((dE - 16) / 40) * (1 - smooth01((lg - Math.log(900)) / (Math.log(4500) - Math.log(900))));
   gl.uniform1f(u('uH'), 1e12); gl.uniform2f(u('uFd'), 1e12, 2e12); gl.uniform3f(u('uArc'), 1, 0, 4);
-  if (ma > 0.01) { gl.bindBuffer(gl.ARRAY_BUFFER, moonRingBuf); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0); gl.uniform3f(u('uCol'), 0.72, 0.82, 1.0); gl.uniform1f(u('uNear'), 0.3); gl.uniform1f(u('uAlpha'), 0.5 * ma); gl.drawArrays(gl.LINES, 0, MR_N * 2); }
+  if (ma > 0.01) { gl.bindBuffer(gl.ARRAY_BUFFER, moonRingBuf); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0); gl.uniform3f(u('uCol'), 0.72, 0.82, 1.0); gl.uniform1f(u('uNear'), 0.3); gl.uniform1f(u('uAlpha'), 0.5 * ma * sunVis * smooth01((len(mC) - 6) / 40)); gl.drawArrays(gl.LINES, 0, MR_N * 2); }
   gl.bindBuffer(gl.ARRAY_BUFFER, orbBuf); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0); gl.uniform3fv(u('uCol'), PLANET_RGB); gl.uniform1f(u('uNear'), 0.004 * LH);
-  for (let i = 0; i < PLANETS.length; i++) { const p = PLANETS[i], a = p.a * AU_R, al = smooth01((dE - 0.5 * a) / (0.55 * a)) * smooth01((a / dE - 0.0032) / 0.009); if (al < 0.01) continue; gl.uniform1f(u('uAlpha'), 0.62 * al * (plStage ? smooth01((logD - Math.log(AU_R * 0.25)) / 1.6) : 1)); gl.drawArrays(gl.LINES, p.startS, ORB_K * 2); } }
+  for (let i = 0; i < PLANETS.length; i++) { const p = PLANETS[i], a = p.a * AU_R, al = orbAlpha(p, dE); p.al = al; if (al < 0.01) continue; orbGlow[i] += ((i === orbHover ? 1 : 0) - orbGlow[i]) * 0.14; gl.uniform1f(u('uAlpha'), sunVis * (0.62 + 1.1 * orbGlow[i]) * al * (plStage ? smooth01((logD - Math.log(AU_R * 0.25)) / 1.6) : 1)); gl.drawArrays(gl.LINES, p.startS, ORB_K * 2); } }
 /* planet names: each letter sits on the orbit's own curve, above it, at the point where the orbit crosses a fixed column of the screen, so the name keeps its size and place while the ring slides past */
 const plRoot = $('planetLbls');
 PLANETS.forEach((p, i) => { const d = document.createElement('div'); d.className = 'pl'; d.textContent = p.name; p.box = d; p.shown = false; plRoot.appendChild(d);
@@ -706,7 +729,8 @@ const rotAbout = (v, n, th) => { const c = Math.cos(th), s = Math.sin(th), k = c
 /* ---------- the world: Earth at the origin (radius 1), the Moon at its true distance and size ---------- */
 const RE = 1, RM = 0.2727, MD = 60.3;
 const moonPos = (t) => { const a = 1.1 + 6.2832 * t / CONFIG.moonOrbitSeconds, inc = 0.089; return [MD * Math.cos(a), MD * Math.sin(a) * Math.cos(inc), MD * Math.sin(a) * Math.sin(inc)]; };
-const earthZ = nrm([0.398 * Math.cos(0.6), 0.398 * Math.sin(0.6), 0.917]);   // spin axis tilted 23.4 degrees
+const SUN_AZ0 = 0.6 + 0.75;   // the Sun's direction, level with the planets' orbits: from the opening view it stands to the right and a little behind the viewer, so the day side faces us
+const earthZ = nrm([-0.3978 * Math.cos(SUN_AZ0), -0.3978 * Math.sin(SUN_AZ0), 0.9175]);   // spin axis tilted 23.44 degrees, the north pole leaning away from the Sun as it does in December
 const earthY = nrm(cross(earthZ, [1, 0, 0])), earthX = cross(earthY, earthZ);
 const EARTH_LOOK = { atm: [0.45, 0.66, 1, 0.95], glow: 0, bump: 0, lights: 1, spec: 0.55, clouds: 1, ls: 0, aur: [[0.22, 1, 0.42, 0.022], [1, 0.22, 0.32, 1.5]], seed: 3.1 };
 const PLUTO_LOOK = { atm: [0.42, 0.58, 0.95, 0.13], glow: 0.03, bump: 0.62, lights: 0, spec: 0, clouds: 0, ls: 1, aur: null, seed: 4.2 };
@@ -717,7 +741,7 @@ const levelled = (az, el) => { const B = [Math.cos(el) * Math.cos(az), Math.cos(
 const SUN_VIEW0 = [-0.165, -0.93, 0.55];   // at the first view the sun is below the frame (as in the 1990 photograph) and a little toward us
 const H0 = levelled(HOME_AZ, HOME_EL);   // the home view: the shafts are laid out as seen from here
 let B = H0.B.slice(), R = H0.R.slice(), U = H0.U.slice();
-const SUNW = nrm(add(add(mul(H0.R, SUN_VIEW0[0]), mul(H0.U, SUN_VIEW0[1])), mul(H0.B, SUN_VIEW0[2])));   // ...and from then on the sun is fixed in the world, with Earth and the Moon
+const SUNW = [Math.cos(SUN_AZ0), Math.sin(SUN_AZ0), 0];   // ...and from then on the sun is fixed in the world, with Earth and the Moon
 buildPlanets();
 { const v = [], inc = 0.089, pt = (a) => [MD * Math.cos(a), MD * Math.sin(a) * Math.cos(inc), MD * Math.sin(a) * Math.sin(inc)]; for (let k = 0; k < MR_N; k++) { const A = pt(6.2831853 * k / MR_N), B2 = pt(6.2831853 * (k + 1) / MR_N); v.push(A[0], A[1], A[2], 1, B2[0], B2[1], B2[2], 1); } gl.bindBuffer(gl.ARRAY_BUFFER, moonRingBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); }
 buildRoad();
@@ -759,7 +783,7 @@ let sysStage = 0, sysA = null, sysZ = null, sysPend = false, auroraK = 0, watche
 const F0 = 1 / Math.tan(17 * Math.PI / 180);
 const PIXELS = MOBILE ? 3.4e6 : 6.5e6;
 function resize() { const cw = innerWidth, ch = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2, Math.sqrt(PIXELS / (cw * ch))) * gq; W = Math.max(1, Math.round(cw * DPR)); H = Math.max(1, Math.round(ch * DPR));
-  canvas.width = W; canvas.height = H; asp = cw / ch; FB = F0 * Math.min(1, asp); F = FB * fkCur; baseAnchor = anchor = asp < 1 ? CONFIG.anchorPortrait : CONFIG.anchorLandscape; if (sunOn && !cine) { const p = sunEndPose(); anchor = p.anchor; fkCur = p.fk; F = FB * fkCur; } gl.viewport(0, 0, W, H); measure(); need = true; }
+  canvas.width = W; canvas.height = H; asp = cw / ch; FB = F0 * Math.min(1, asp); F = FB * fkCur; baseAnchor = anchor = asp < 1 ? CONFIG.anchorPortrait : CONFIG.anchorLandscape; gl.viewport(0, 0, W, H); measure(); need = true; }
 function measure() { fitTitle(); const cw = innerWidth, ch = innerHeight, A = baseAnchor, ax = A.x * cw, ay = A.y * ch, cr = copyEl.getBoundingClientRect(), fr = footEl.getBoundingClientRect(), hr = headEl.getBoundingClientRect();
   if (hasPassage) layoutPassage(cr, fr, $('stat').getBoundingClientRect(), cw, ch);
   let r = Math.min(ax, cw - ax, ay, ch - ay) - 10; r = Math.min(r, 0.44 * Math.min(cw, ch));
@@ -770,7 +794,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure); 
 /* closest we may come to a body: its disc must fit between the words and the screen edge */
 function dMin(Rb) { const PS = F * (H / DPR) / 2, tr = rLimit / PS; return Rb * Math.sqrt(1 + 1 / (tr * tr)) * 1.03; }
 const focusR = (f) => (f === 'earth' ? RE : RM);
-const logLo = () => (plStage === 2 ? Math.log(dMin(RP)) : sysStage === 2 ? outZ.logD - 0.9 : sunOn ? Math.log(Math.max(3, SHOT.D * 0.5)) : Math.log(dMin(focusR(focus)))), logHi = () => (plStage === 2 ? Math.log(14) : sysStage === 2 ? Math.log(1 + liveMiles() / MILE) : sunOn ? Math.log(SHOT.D * 3.2) : Math.log(1 + liveMiles() / MILE));
+const logLo = () => (plStage === 2 ? Math.log(dMin(RP)) : Math.log(dMin(focusR(focus)))), logHi = () => (plStage === 2 ? Math.log(14) : Math.log(1 + liveMiles() / MILE));
 
 
 /* ---------- input: wheel and pinch to approach (slowly), drag to turn ---------- */
@@ -787,7 +811,8 @@ canvas.addEventListener('wheel', (e) => { e.preventDefault(); const k = e.deltaM
 canvas.addEventListener('dblclick', (e) => { e.preventDefault(); resetView(); });
 const pts = new Map(); let pinch0 = 0, logD0 = 0, lastTap = 0, tapMoved = false, downXY = null, lastMoveT = 0;
 const TURN = 0.0058;   // radians per pixel of drag
-function turn(yaw, pitch) { if (cine && !cine.done) return; if (yaw) { B = rotAbout(B, U, yaw); R = rotAbout(R, U, yaw); } if (pitch) { B = rotAbout(B, R, pitch); U = rotAbout(U, R, pitch); } orthonormalize(); need = true; }
+function turn(yaw, pitch) { if (cine && !cine.done) return; if (yaw) { const Z = [0, 0, 1]; B = rotAbout(B, Z, yaw); R = rotAbout(R, Z, yaw); U = rotAbout(U, Z, yaw); }
+  if (pitch) { const B2 = rotAbout(B, R, pitch); if (Math.abs(B2[2]) < 0.975) { B = B2; U = rotAbout(U, R, pitch); } } orthonormalize(); need = true; }   /* left and right go round the pole of the orbits, up and down stop short of the poles: north stays up */
 canvas.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button !== 0) return; canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.pointerType }); downXY = { x: e.clientX, y: e.clientY }; tapMoved = false; leveling = 0; wYaw = wPitch = 0;
   if (pts.size === 1) { dragging = true; canvas.classList.add('drag'); lastMoveT = performance.now(); }
@@ -804,12 +829,12 @@ function up(e) { const p = pts.get(e.pointerId); pts.delete(e.pointerId); if (pt
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 document.addEventListener('keydown', (e) => { if (e.key === '+' || e.key === '=') zoomBy(0.85); else if (e.key === '-' || e.key === '_') zoomBy(1.18); else if (e.key === '0' || e.key === 'Escape') resetView(); else if (e.key === 'm' || e.key === 'M') hop(focus === 'earth' ? 'moon' : 'earth');
   else if (e.key === 'ArrowLeft') turn(0.08, 0); else if (e.key === 'ArrowRight') turn(-0.08, 0); else if (e.key === 'ArrowUp') turn(0, 0.08); else if (e.key === 'ArrowDown') turn(0, -0.08); });
-btnMoon.addEventListener('click', () => hop('moon')); btnEarth.addEventListener('click', () => hop('earth')); btnSun.addEventListener('click', () => { if (!sunOn) sunOnNow(); }); btnPluto.addEventListener('click', startPluto);
+btnMoon.addEventListener('click', () => hop('moon')); btnEarth.addEventListener('click', () => hop('earth')); btnSun.addEventListener('click', () => { if (fly || cine) return; if (guide) stopGuide(); userTouched = true; logDt = Math.max(logDt, Math.log(SUN_AU * 3.1)); speedBoost = 3; need = true; });   /* the small warm dot at the screen's edge points at the Sun: it pulls the view back until the Sun and the Earth share the frame */ btnPluto.addEventListener('click', startPluto);
 const targetPos = (f, t) => (f === 'earth' ? [0, 0, 0] : moonPos(t));
 /* flying between the two: pull back, glide, come in again */
-function hop(to) { if (sunOn || cine) { cancelSun(); return; } if (fly || to === focus) return; if (to === 'moon') pbdTrack('moon-view'); const l0 = logD, l1 = to === 'moon' ? Math.log(dMin(RM) * 1.12) : Math.log(40);
+function hop(to) { if (cine || plStage) return; if (fly || to === focus) return; if (to === 'moon') pbdTrack('moon-view'); const l0 = logD, l1 = to === 'moon' ? Math.log(dMin(RM) * 1.12) : Math.log(40);
   fly = { from: focus, to, t0: simT, dur: REDUCED ? 0.01 : CONFIG.flightSeconds, l0, l1, lp: Math.max(Math.log(300), l0, l1), B0: B.slice(), R0: R.slice(), U0: U.slice() }; need = true; }
-function resetView() { if (fly) return; if (plStage) { plBack(false); return; } if (sunOn || cine) { cancelSun(); return; } introAuto = false; leveling = 1; wYaw = wPitch = 0; if (focus !== 'earth') { hop('earth'); return; } logDt = logHi(); speedBoost = 3.2; autoOutOn = true; need = true; }
+function resetView() { if (fly) return; if (plStage) { plBack(false); return; } if (cine) return; if (guide) stopGuide(); introAuto = false; leveling = 1; wYaw = wPitch = 0; if (focus !== 'earth') { hop('earth'); return; } logDt = logHi(); speedBoost = 3.2; autoOutOn = true; need = true; }
 
 /* ---------- drawing ---------- */
 const mean = new Float32Array([44 / 255, 42 / 255, 47 / 255]);   // the sky: a little darker than the photograph
@@ -865,14 +890,14 @@ function drawDot(o, pos, pxR, pulse) {
   const U = DPR * o.k; gl.uniform2f(u('uNdc'), pos.x, pos.y); gl.uniform1f(u('uSize'), Math.min(Math.ceil(46 * U), PT_MAX)); gl.uniform1f(u('uU'), U); gl.uniform1f(u('uCoreA'), aCore * pulse); gl.uniform1f(u('uHaloA'), aHalo * pulse);
   gl.uniform1f(u('uHalo'), o.halo); gl.uniform3fv(u('uCol'), o.col); gl.uniform3fv(u('uHaloCol'), o.haloCol); gl.disableVertexAttribArray(0); gl.drawArrays(gl.POINTS, 0, 1); }
 
-let SUN_L = 520; const SUN_RS = 109.2;   // the Sun is 109.2 Earth radii across the radius: true size. It is drawn 45 times closer than 1 AU (23,481 radii) so that it fits in the shot with the Earth.
+let SUN_L = SUN_AU; const SUN_RS = 109.2;   // the Sun is 109.2 Earth radii across the radius: true size. It is drawn 45 times closer than 1 AU (23,481 radii) so that it fits in the shot with the Earth.
 /* how hot the Sun is drawn: blinding beside the close Earth, then its edge and surface show once the camera has pulled back, then the glow shrinks as the orbits come into view */
-function sunLook() { if (!sysStage || !outZ) return [1, 1]; if (plStage) { const w = smooth01((plA.logD - logD) / 3.5); return [0.09 * w + (1 - w) * 0.14, 0.5]; } const a = smooth01((logD - outA.logD) / (outS.logD - outA.logD)), b = smooth01((logD - outS.logD) / (outZ.logD - outS.logD)); return [(1 - 0.55 * a) * (1 - 0.7 * b), 1 - 0.62 * a]; }
+function sunLook() { const dS = Math.max(len(sub(mul(SUNW, SUN_L), VIEW.C)), 1), blm = clamp(0.3 * Math.pow(AU_R / dS, 0.75), 0.05, 0.8); return [plStage ? 0.1 : blm, 1]; }   /* the farther the Sun, the tighter its glare: from the edge of the system it is only the brightest star */
 function drawSun(pass, sC) { gl.useProgram(P_SUN.p); setCam(P_SUN); const u = P_SUN.u; gl.uniform3fv(u('uCs'), sC); gl.uniform1f(u('uRs'), SUN_RS); gl.uniform1f(u('uVis'), sunVis); gl.uniform1f(u('uT'), simT); gl.uniform1f(u('uPass'), pass); { const sl = sunLook(); gl.uniform1f(u('uBlm'), sl[0]); gl.uniform1f(u('uDisc'), sl[1]); } gl.uniform1f(u('uW'), W); gl.uniform1f(u('uH'), H);
   gl.enable(gl.BLEND); if (pass) gl.blendFunc(gl.ONE, gl.ONE); else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); bind2(fullBuf, 2, 2); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
 function render(Tpos, D) {
   const C = add(Tpos, mul(B, D)); VIEW.C = C; VIEW.r = R; VIEW.u = U; VIEW.b = B;
-  const dimK = sunVis * (1 - 0.55 * sunQ), g = 1 - dimK; if (g !== beamG) { beamG = g; for (let i = 0; i < beamAmp.length; i++) beamAmpS[i] = beamAmp[i] * g; }
+  const dimK = 0.5 * sunVis, g = 1 - dimK; if (g !== beamG) { beamG = g; for (let i = 0; i < beamAmp.length; i++) beamAmpS[i] = beamAmp[i] * g; }
   for (let i = 0; i < 3; i++) meanS[i] = mean[i] * (1 - 0.92 * dimK);
   const Lv = nrm(toView(SUNW));   // the sun belongs to the world: turning our view shows the dark sides too
   layoutShafts(D);
@@ -903,7 +928,7 @@ function render(Tpos, D) {
   bodies.forEach((b) => { const r = out[b.id]; if (r) drawDot(b.o, r.pos, r.pxR, b.id === 'earth' ? pulse : 1); });
   if (sC) drawSun(1, sC);
   const dEr = Math.max(len(C), 1.5);
-  if (sysStage) drawSys(dEr, eC, mC);
+  if (sunVis > 0.01) drawSys(dEr, eC, mC);
   if (sunVis > 0.02) hidePlanetLabels(); else {
   if (planetOn) { drawPlanets(dEr, eC, mC); }
   if (gridOn) drawGrid(dEr, eC, mC); }
@@ -986,7 +1011,7 @@ function plPose(u) {
   return { T, lg, bs, an: { x: lerp(A.anchor.x, E.anchor.x, e), y: lerp(A.anchor.y, E.anchor.y, e) }, fk: lerp(A.fk, E.fk, e) }; }
 function plApply(u) { const q = plPose(u); B = q.bs[0]; R = q.bs[1]; U = q.bs[2]; orthonormalize(); logD = logDt = q.lg; cineT = q.T; anchor = q.an; fkCur = q.fk; F = FB * fkCur; cine.u = u; need = true; }
 function startPluto() {
-  if (sysStage !== 2 || cine || plStage) return; pbdTrack('found-pluto'); plA = poseNow(); plE = plEndPose(); plR = rotSpec(plA, plE); plAx = plSpinAxes(); plRef = simT + PL_DUR; plStage = 1;
+  if (!sunOn || cine || plStage || fly) return; if (guide) stopGuide(); pbdTrack('found-pluto'); plA = poseNow(); plE = plEndPose(); plR = rotSpec(plA, plE); plAx = plSpinAxes(); plRef = simT + PL_DUR; plStage = 1;
   cine = { pl: true, rev: false, t: 0, dur: PL_DUR, u: 0, fly: false, done: false }; zv = 0; wYaw = wPitch = 0; dragging = false; leveling = 0; need = true; }
 function plBack(thenEnd, far) {
   if (!plStage || (cine && cine.rev)) { if (thenEnd) plPend = { far }; return; } plPend = thenEnd ? { far } : null; const u0 = cine && cine.pl ? cine.u : 1;
@@ -1012,15 +1037,15 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && skyOpen) closeSky
 let sunStart = null;
 const RING_EL = 0.62, ringAnchor = () => (asp < 1 ? { x: 0.5, y: 0.8 } : { x: 0.5, y: 0.78 }), ringFk = () => (asp < 1 ? 0.8 : 0.86);
 const farPose = (el) => { const t = levelled(Math.atan2(B[1], B[0]), el == null ? HOME_EL : el), ring = el != null; return { T: [0, 0, 0], B: t.B, R: t.R, U: t.U, logD: logHi(), anchor: ring ? ringAnchor() : { x: baseAnchor.x, y: baseAnchor.y }, fk: ring ? ringFk() : 1 }; };
-function startSun() { if (fly || sunOn || (cine && cine.rev)) return; if (focus !== 'earth') focus = 'earth'; SUN_L = SHOT.L; sunQ = 0; rec = null; sunNote.dataset.s = 'a'; sysStage = 0; sunStart = poseNow(); sunOn = true; introAuto = false; hiLast = 0; atFar = false; startCine(sunEndPose()); }
-function endSun(far) { if (plStage) { plBack(true, far); return; } if (!sunOn && !(cine && !cine.rev && !cine.fly)) return; if (sysStage === 3) return; if (sysStage) { startSysBack(far); return; } sunOn = false; rec = null; hiLast = 0; atFar = false; let p = far ? farPose(RING_EL) : (sunStart || farPose()); ringW = far ? 1 : 0; if (!far) { p.anchor = { x: baseAnchor.x, y: baseAnchor.y }; p.fk = 1; p.T = [0, 0, 0]; } startCine(p, { rev: true, dur: far ? 6 : 5.5 }); }
+function startSun() { sunOnNow(); }
+function endSun(far) { sunOn = false; need = true; }
 /* the ring toggles: switching one on lifts the viewer straight back out to where the page began, so the rings stand in front of them */
 function flyOut() { if (cine || fly) return; if (focus !== 'earth') focus = 'earth'; const p = farPose(RING_EL); if (logD > p.logD - 0.3 && Math.abs(Math.asin(clamp(B[2], -1, 1)) - RING_EL) < 0.08) return; introAuto = false; startCine(p, { fly: true, dur: 6 }); }
 function ringClick(isOn, set, other) { const on = !isOn(); if (on) other(false); set(on); if (!on) return; if (sunOn || (cine && !cine.fly)) endSun(true); else flyOut(); }
 sunBtn.addEventListener('click', (e) => { e.stopPropagation(); if (cine && cine.fly) return; if (sunOn || sysStage || plStage) cancelSun(); else sunOnNow(); });
 planetBtn.addEventListener('click', () => ringClick(() => planetOn, setPlanets, () => {}));
 /* Private usage events for the GoatCounter dashboard (each at most once per page load; nothing is shown to the visitor).
-   Rows appear in the dashboard under these names: reached-earth, pressed-play, sun-view, moon-view, found-pluto, opened-infinitesky, stayed-1-minute. */
+   Rows appear in the dashboard under these names: reached-earth, pressed-play, sun-view, moon-view, found-pluto, opened-infinitesky, stayed-1-minute, enjoyed. */
 function pbdTrack(name) {
   if (!CONFIG.goatcounter) return; const seen = pbdTrack.seen || (pbdTrack.seen = {}); if (seen[name]) return; seen[name] = 1; let n = 0;
   const go = () => { const g = window.goatcounter; if (g && g.count) { try { g.count({ path: name, title: name, event: true }); } catch (e) {} } else if (n++ < 60) setTimeout(go, 500); }; go();
@@ -1028,13 +1053,30 @@ function pbdTrack(name) {
 { let secs = 0; const iv = setInterval(() => { if (!document.hidden && ++secs >= 60) { clearInterval(iv); pbdTrack('stayed-1-minute'); } }, 1000); }
 function sunUI(dt) {
   if (!toolsOn && focus === 'earth' && !fly && !cine && !sunOn && logD < logLo() + 0.25) { toolsOn = true; pbdTrack('reached-earth'); }
-  gridBox.classList.toggle('show', toolsOn); sunBtn.setAttribute('aria-pressed', sunOn ? 'true' : 'false'); moonBtn.setAttribute('aria-pressed', (fly ? fly.to === 'moon' : focus === 'moon') && !sunOn ? 'true' : 'false');
-  const sunCine = cine && !cine.fly, noteOn = sunOn && sysStage !== 3 && (!cine || cine.sys || (!cine.rev && cine.t / cine.dur > 0.62));
-  sunNote.classList.toggle('on', noteOn); if (planetOn && !sunOn) need = true; copyEl.classList.toggle('sunOn', sunOn || !!sunCine);
-  if (sunOn && !cine && rec && !sysStage) { sunNote.dataset.s = 'a'; }
-  if (sysStage === 1 || sysStage === 2) { if (plStage) sunNote.dataset.s = 'p'; else { const Dn = Math.exp(logD), ot = cine && cine.sys ? cine.ot : 1e9; sunNote.dataset.s = sysStage === 2 ? 'e' : Dn < 15000 ? 'a' : 'b'; } }
-  if (sysStage === 2 && !cine && !plStage) { const SV = mul(SUNW, SUN_AU), k = smooth01((logD - outZ.logD) / (Math.log(14 * AU_R) - outZ.logD)); sunT = [0, 1, 2].map((i) => outZ.T[i] + (SV[i] - outZ.T[i]) * k); }
-  if (sunOn && !cine && !dragging && !frozen) { const t = simT; const v = 0.0113 * Math.cos(6.2831853 * t / 50); B = rotAbout(B, U, v * dt); R = rotAbout(R, U, v * dt); orthonormalize(); } }
+  const toMoon = fly ? fly.to === 'moon' : focus === 'moon';
+  gridBox.classList.toggle('show', toolsOn); sunBtn.setAttribute('aria-pressed', sunOn ? 'true' : 'false'); moonBtn.setAttribute('aria-pressed', toMoon ? 'true' : 'false');
+  { const want = toMoon ? 'View Earth' : 'View Moon'; if (moonBtn.lastChild.nodeValue !== want) moonBtn.lastChild.nodeValue = want; }
+  { const sv = sunOn ? 1 : 0; if (Math.abs(sv - sunVis) > 1e-3) { sunVis = clamp(sunVis + (sv > sunVis ? dt / 3.2 : -dt / 1.8), 0, 1); need = true; } else sunVis = sv; }   /* the Sun comes up slowly and goes down a little faster */
+  sunNote.classList.remove('on'); copyEl.classList.toggle('sunOn', sunOn); }
+
+/* ---------- orbit names: point at an orbit (or tap it) and its name fades in beside it ---------- */
+const orbEl = $('orbLbl'), orbName = orbEl.querySelector('b'), orbSub = orbEl.querySelector('span'); let orbXY = null, orbUntil = 0, orbShown = -1;
+canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !dragging) { orbXY = [e.clientX, e.clientY]; orbUntil = 1e18; if (sunVis > 0.3) need = true; } });
+canvas.addEventListener('pointerleave', () => { orbXY = null; });
+canvas.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse' && !tapMoved) { orbXY = [e.clientX, e.clientY]; orbUntil = performance.now() + 2800; need = true; } });
+function orbLabel(now) {
+  let best = -1, bd = 18, bx = 0, by = 0;
+  if (orbXY && now < orbUntil && sunVis > 0.5 && !dragging && !cine && !fly && !plStage) { const cw = innerWidth, ch = innerHeight, mx = orbXY[0], my = orbXY[1];
+    for (let i = 0; i < PLANETS.length; i++) { const p = PLANETS[i]; if (!(p.al > 0.15)) continue; let px = 0, py = 0, ok = false;
+      for (let k = 0; k <= ORB_K; k++) { const nd = ndcOf(toView(sub(p.ptsS[k % ORB_K], VIEW.C))); if (!nd) { ok = false; continue; } const x = (nd.x * 0.5 + 0.5) * cw, y = (0.5 - nd.y * 0.5) * ch;
+        if (ok) { const dx = x - px, dy = y - py, l2 = dx * dx + dy * dy, t = l2 > 0 ? clamp(((mx - px) * dx + (my - py) * dy) / l2, 0, 1) : 0, qx = px + dx * t, qy = py + dy * t, d = Math.hypot(mx - qx, my - qy); if (d < bd) { bd = d; best = i; bx = qx; by = qy; } }
+        px = x; py = y; ok = true; } } }
+  if (orbXY && now >= orbUntil) orbXY = null;
+  orbHover = best;
+  if (best >= 0) { const p = PLANETS[best]; if (orbShown !== best) { orbShown = best; orbName.textContent = p.name; const mm = p.a * 92.955807; orbSub.textContent = (mm >= 1000 ? (mm / 1000).toFixed(2) + ' billion' : Math.round(mm) + ' million') + ' miles from the Sun'; }
+    const left = bx > innerWidth - 230; orbEl.classList.toggle('lft', left); orbEl.style.transform = 'translate(' + bx.toFixed(1) + 'px,' + by.toFixed(1) + 'px)'; orbEl.classList.add('on'); canvas.style.cursor = 'pointer'; need = true; }
+  else if (orbEl.classList.contains('on')) { orbEl.classList.remove('on'); canvas.style.cursor = ''; need = true; }
+  if (orbGlow.some((g, i) => Math.abs(g - (i === best ? 1 : 0)) > 0.01)) need = true; }
 
 /* the invisible buttons: over the other body where it is on screen, or a small dot at the screen's edge pointing the way */
 function placeHop(btn, cv, r, show) { const cw = innerWidth, ch = innerHeight; if (!show) { btn.classList.remove('show'); return; }
@@ -1060,9 +1102,11 @@ function frame(now) {
   // turning: dragging, then a little inertia, then the slow circle takes up again
   let moving = false;
   if (!dragging && (Math.abs(wYaw) > 1e-4 || Math.abs(wPitch) > 1e-4)) { turn(wYaw * dt, wPitch * dt); const f = Math.exp(-dt * 2.6); wYaw *= f; wPitch *= f; moving = true; }
-  if (!dragging && !REDUCED && !frozen && !sunOn && !cine) { autoK = Math.min(1, autoK + dt * 0.5); const dphi = 6.2832 * dt / CONFIG.orbitSeconds * ease(autoK); B = rotAbout(B, [0, 0, 1], dphi); R = rotAbout(R, [0, 0, 1], dphi); U = rotAbout(U, [0, 0, 1], dphi); orthonormalize(); moving = true; }
-  if (leveling) { const az = Math.atan2(B[1], B[0]), t = levelled(az, HOME_EL), f = k(3.2); B = add(mul(B, 1 - f), mul(t.B, f)); R = add(mul(R, 1 - f), mul(t.R, f)); U = add(mul(U, 1 - f), mul(t.U, f)); orthonormalize();
-    if (len(sub(B, t.B)) < 0.003) leveling = 0; moving = true; }
+  /* the view sways slowly from side to side (it used to circle all the way round, which spent half its time over the night side) */
+  if (!dragging && !REDUCED && !frozen && !cine && !fly) { autoK = Math.min(1, autoK + dt * 0.5); const om = 6.2832 / CONFIG.orbitSeconds, dphi = 0.42 * om * Math.cos(om * simT) * dt * ease(autoK); B = rotAbout(B, [0, 0, 1], dphi); R = rotAbout(R, [0, 0, 1], dphi); U = rotAbout(U, [0, 0, 1], dphi); orthonormalize(); moving = true; }
+  if (!cine && !fly) { const t = levelled(Math.atan2(B[1], B[0]), Math.asin(clamp(B[2], -1, 1))); if (len(sub(U, t.U)) > 2e-4) { const f = k(3); R = add(mul(R, 1 - f), mul(t.R, f)); U = add(mul(U, 1 - f), mul(t.U, f)); orthonormalize(); moving = true; } }   /* any roll left by a flight eases away */
+  if (leveling && !cine && !fly) { const az = Math.atan2(B[1], B[0]), el = Math.asin(clamp(B[2], -1, 1)), f = k(2.2); let d = HOME_AZ - az; d = ((d + Math.PI) % 6.2831853 + 6.2831853) % 6.2831853 - Math.PI;   /* back to the opening side of the Earth, the day side */
+    const t = levelled(az + d * f, el + (HOME_EL - el) * f); B = t.B; R = t.R; U = t.U; if (Math.abs(d) < 0.004 && Math.abs(el - HOME_EL) < 0.004) leveling = 0; moving = true; }
   // zooming: slow on purpose, and never faster than zoomSpeed
   let T, D;
   if (introAuto && !fly) { if (userTouched || focus !== 'earth') introAuto = false; else { const s = clamp((now - introT0) / 1000 / CONFIG.introApproachSeconds, 0, 1); logD = logDt = Math.log(HOME_D) - CONFIG.introApproach * ease(s); zv = 0; atFar = false; moving = true; if (s >= 1) introAuto = false; } }
@@ -1075,27 +1119,27 @@ function frame(now) {
     { const Lm = nrm(moonPos(simT)); let Bt = sub(fly.B0, mul(Lm, dot(fly.B0, Lm))); if (len(Bt) < 0.05) Bt = sub(fly.U0, mul(Lm, dot(fly.U0, Lm))); Bt = nrm(Bt);
       const cc = clamp(dot(fly.B0, Bt), -1, 1), ang = Math.acos(cc); let ax = cross(fly.B0, Bt); ax = len(ax) < 1e-6 ? nrm(fly.U0) : nrm(ax); const wb = ease(clamp(e / 0.4, 0, 1)) * ang;
       B = rotAbout(fly.B0, ax, wb); R = rotAbout(fly.R0, ax, wb); U = rotAbout(fly.U0, ax, wb); orthonormalize(); moving = true; }
-    if (s >= 1) { focus = fly.to; logDt = fly.l1; logD = fly.l1; fly = null; } }
-  else { const lo = logLo(), hi = logHi(); if (guide) { if (focus !== 'earth' || sunOn) stopGuide(); else guideStep(dt, lo, hi); } if (scrubUntil > now) speedBoost = 40;
+    if (s >= 1) { focus = fly.to; logDt = fly.l1; logD = fly.l1; fly = null; if (guideWant) { guideWant = false; if (focus === 'earth') startGuide(); } } }
+  else { const lo = logLo(), hi = logHi(); if (guide) { if (focus !== 'earth') stopGuide(); else guideStep(dt, lo, hi); } if (scrubUntil > now) speedBoost = 40;
     const pinned = hiLast > 0 && logDt >= hiLast - 1e-9;   // asked for "as far as possible": that moves on as Voyager does
     if (pinned || logDt > hi) logDt = hi;
     if (atFar) { if (pinned) logD = hi; else atFar = false; }
     if (logDt < lo) logDt = lo;
     // zooming is slow on purpose: a speed limit, gentle starts, and a long glide to a stop at either end
-    let delta = logDt - logD, sp = CONFIG.zoomSpeed * (0.62 + 0.55 * smooth01((logD - Math.log(25)) / (Math.log(500) - Math.log(25))) + 0.12 * smooth01((logD - Math.log(2e4)) / (Math.log(3e6) - Math.log(2e4)))) * (1 - 0.45 * smooth01((logD - Math.log(2e5)) / (Math.log(1e6) - Math.log(2e5))));
+    let delta = logDt - logD, sp = CONFIG.zoomSpeed * (0.62 + 0.55 * smooth01((logD - Math.log(25)) / (Math.log(500) - Math.log(25))) + 0.12 * smooth01((logD - Math.log(2e4)) / (Math.log(3e6) - Math.log(2e4)))) * (1 + 1.7 * smooth01((logD - Math.log(2e4)) / (Math.log(2e6) - Math.log(2e4))));   /* out in the void the zoom runs up to about three times faster */
     if (speedBoost > 1 && Math.abs(delta) < 0.03) { speedBoost = 1; autoOutOn = false; }
     sp *= speedBoost; sp *= 0.14 + 0.86 * smooth01((delta < 0 ? logD - lo : hi - logD) / (delta < 0 ? 0.7 : 0.5));
     const vWant = clamp(delta * 2.4, -sp, sp), aMax = Math.max(1.2, 3 * sp); zv += clamp(vWant - zv, -aMax * dt, aMax * dt); if (REDUCED) zv = vWant;
     logD += zv * dt * (REDUCED ? 6 : 1); if (logD < lo) { logD = lo; zv = Math.max(zv, 0); } if (logD > hi) { logD = hi; zv = Math.min(zv, 0); }
     if (!atFar && logDt >= hi - 1e-9 && hi - logD < 2e-7) { logD = hi; atFar = true; zv = 0; } hiLast = hi;
-    T = sunOn ? sunT : targetPos(focus, simT); if (plStage === 2) T = PLUTO_POS; }
+    T = targetPos(focus, simT); if (plStage === 2) T = PLUTO_POS; }
   curT = T; D = Math.exp(logD); if (fly) T = T || [0, 0, 0];
   if (!(!REDUCED || need || fly || moving || dragging || Math.abs(logDt - logD) > 1e-4 || intro < 1)) return;
   need = false;
   sunUI(dt); if (sunOn || cine) moving = true;
   if (!frozen && !document.hidden && focus === 'earth' && !fly && !cine && logD < Math.log(dMin(RE)) + 0.9) { watched += dt * 6.2831853 / CONFIG.earthDaySeconds; if (watched >= CONFIG.auroraRotations * 6.2831853 && auroraK < 1) auroraK = Math.min(1, auroraK + dt / 9); }
   if (focus === 'earth' && logD < logHi() - 2.5) moving = true;   // the Earth is turning
-  if (!cine && !sunOn) { const ra = ringAnchor(), tgt = (gridOn || planetOn) ? smooth01((logD - (logHi() - 4.0)) / 2.0) : 0; if (Math.abs(tgt - ringW) > 1e-3) { ringW += (tgt - ringW) * Math.min(1, dt * 3); moving = true; } else ringW = tgt;
+  if (!cine) { const ra = ringAnchor(), tgt = (gridOn || planetOn) ? smooth01((logD - (logHi() - 4.0)) / 2.0) : 0; if (Math.abs(tgt - ringW) > 1e-3) { ringW += (tgt - ringW) * Math.min(1, dt * 3); moving = true; } else ringW = tgt;
     anchor = { x: baseAnchor.x + (ra.x - baseAnchor.x) * ringW, y: baseAnchor.y + (ra.y - baseAnchor.y) * ringW }; fkCur = 1 + (ringFk() - 1) * ringW; F = FB * fkCur; }
   { const dEarth = len(add(T, mul(B, D))); updatePassage(Math.max(dEarth, 1.0001), dt, focus === 'earth' && !fly); }
   setTitle((plStage === 2 || (cine && cine.pl && cine.u > 0.8)) ? CONFIG.titlePluto : focus === 'moon' && !fly ? CONFIG.titleMoon : CONFIG.title);
@@ -1105,15 +1149,16 @@ function frame(now) {
   const Cw = add(T, mul(B, D)), miNow = Math.max(0, (len(Cw) - 1) * MILE), txt = fmtMiles(miNow); if (txt !== lastMeter) { lastMeter = txt; meterEl.textContent = txt; setLight(miNow); }
   const other = (fly ? null : focus === 'earth' ? 'moon' : 'earth'), eC = toView(sub([0, 0, 0], VIEW.C)), mC = toView(sub(moonPos(simT), VIEW.C));
   const sepPx = out.moon && out.earth ? Math.hypot((out.moon.pos.x - out.earth.pos.x) * innerWidth * 0.5, (out.moon.pos.y - out.earth.pos.y) * innerHeight * 0.5) : 999;
-  const noHop = sunOn || !!cine; placeHop(btnMoon, mC, out.moon, !noHop && other === 'moon' && intro > 0.85 && sepPx > 14); placeHop(btnEarth, eC, out.earth, !noHop && other === 'earth');
+  const noHop = !!cine; placeHop(btnMoon, mC, out.moon, !noHop && other === 'moon' && intro > 0.85 && sepPx > 14); placeHop(btnEarth, eC, out.earth, !noHop && other === 'earth');
   { let show = false, rr = null; const pv = toView(sub(PLUTO_POS, VIEW.C));
-    if (((sysStage === 2 && !cine && !plStage) || ((plStage === 1 || plStage === 3) && out.pluto && out.pluto.pxR < 10)) && logD > Math.log(AU_R * 2) * (plStage ? 0 : 1)) { const nd = ndcOf(pv); if (nd) { const px = (nd.x * 0.5 + 0.5) * innerWidth, py = (0.5 - nd.y * 0.5) * innerHeight; if (px > 40 && px < innerWidth - 40 && py > 40 && py < innerHeight - 40) { show = true; rr = { pos: { x: nd.x, y: nd.y }, pxR: 5 }; } } }
+    if (((sunVis > 0.6 && !cine && !plStage && !fly && focus === 'earth') || ((plStage === 1 || plStage === 3) && out.pluto && out.pluto.pxR < 10)) && logD > Math.log(AU_R * 2) * (plStage ? 0 : 1)) { const nd = ndcOf(pv); if (nd) { const px = (nd.x * 0.5 + 0.5) * innerWidth, py = (0.5 - nd.y * 0.5) * innerHeight; if (px > 40 && px < innerWidth - 40 && py > 40 && py < innerHeight - 40) { show = true; rr = { pos: { x: nd.x, y: nd.y }, pxR: 5 }; } } }
     placeHop(btnPluto, pv, rr, show); }
-  { const sV = toView(sub(mul(SUNW, SUN_AU), VIEW.C)); placeHop(btnSun, sV, null, toolsOn && !noHop && !fly && focus === 'earth' && logD < logLo() + 1.7); }
+  { const sV = toView(sub(mul(SUNW, SUN_AU), VIEW.C)), nd = ndcOf(sV), off = !nd || Math.abs(nd.x) > 0.96 || Math.abs(nd.y) > 0.96; placeHop(btnSun, sV, null, sunVis > 0.5 && off && !noHop && !fly && !plStage); }
+  orbLabel(now);
 }
 requestAnimationFrame(frame);
 let lastOut = null, lastC = null;
-window.__PBD = { state: () => ({ gq, focus, D: Math.exp(logD), simT, fly: !!fly, out: JSON.stringify(lastOut && { e: lastOut.earth && lastOut.earth.pxR, m: lastOut.moon && lastOut.moon.pxR, ep: lastOut.earth && lastOut.earth.pos, mp: lastOut.moon && lastOut.moon.pos }), T: curT, anchor, rLimit, dMinE: dMin(RE), dMinM: dMin(RM), meter: lastMeter, B }), freeze: (v) => { frozen = v; },
+window.__PBD = { dbg: () => ({ sunVis, sunOn, plStage, cine: !!cine, fly: !!fly, focus, pl: ndcOf(toView(sub(PLUTO_POS, VIEW.C))), orbHover, logD }), state: () => ({ gq, focus, D: Math.exp(logD), simT, fly: !!fly, out: JSON.stringify(lastOut && { e: lastOut.earth && lastOut.earth.pxR, m: lastOut.moon && lastOut.moon.pxR, ep: lastOut.earth && lastOut.earth.pos, mp: lastOut.moon && lastOut.moon.pos }), T: curT, anchor, rLimit, dMinE: dMin(RE), dMinM: dMin(RM), meter: lastMeter, B }), freeze: (v) => { frozen = v; },
   set: (o) => { if (o.simT != null) simT = o.simT; if (o.focus) { focus = o.focus; fly = null; } if (o.D != null) { logD = logDt = Math.log(o.D); zv = 0; atFar = false; autoOutOn = false; } introAuto = false; if (o.az != null) { const l = levelled(o.az, o.el == null ? HOME_EL : o.el); B = l.B; R = l.R; U = l.U; } introT0 = -1e9; need = true; },
   sysAt: (u) => { if (!sunOn) { startSun(); while (cine && !cine.done) cineStep(0.25); } if (!sysStage) startSys(); if (cine && cine.sys) { cine.t = u * cine.dur; sysStep(0); } need = true; }, audio: () => pbdAudio && ({ t: pbdAudio.currentTime, paused: pbdAudio.paused, muted: pbdAudio.muted, dur: pbdAudio.duration }), guide: () => !!guide, play: () => playBtn.click(), plAt: (u) => { if (sysStage !== 2) { window.__PBD.sysAt(1.0); } if (!plStage) { startPluto(); plRef = simT; } if (cine && cine.pl) { cine.t = Math.asin(0) + clamp(u, 0, 1) * cine.dur; plStep(0); } need = true; }, plState: () => ({ plStage, sysStage, D: Math.exp(logD), note: sunNote.dataset.s, pp: PLUTO_POS, pl: lastOut && lastOut.pluto && lastOut.pluto.pxR }), zoomTo: (D) => { logD = logDt = Math.log(D); zv = 0; need = true; }, sysState: () => ({ sysStage, sunOn, D: Math.exp(logD), note: sunNote.dataset.s }),
   hop, zoomBy, resetView, turn, setGrid, setPlanets, shot: (o) => Object.assign(SHOT, o), aurora: (k) => { auroraK = k; watched = k ? CONFIG.auroraRotations * 6.2831853 : 0; need = true; }, spinState: () => ({ watched: watched / 6.2831853, auroraK }), recede: (f) => { if (rec) { rec.t = SHOT.hold + f * SHOT.recede; } }, tools: () => toolsOn, flyOut, cineAt: (f) => { if (cine) { cine.t = f * cine.dur; cineStep(0); need = true; } }, sun: (on, instant) => { if (on) { startSun(); if (instant && cine) { while (cine && !cine.done) cineStep(0.25); } } else { endSun(); if (instant && cine) { while (cine) cineStep(0.25); } } } };
