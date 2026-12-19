@@ -991,7 +991,7 @@ var CosmicWeb = (function () {
     wantBase(c.target);
     const far = c.aim && Math.hypot(c.aim[0] - c.target[0], c.aim[1] - c.target[1], c.aim[2] - c.target[2]) > 0.15 * half;
     /* the loaded bubble: close-up detail round the place you are looking at is built ahead of need, at every zoom, and round the cursor point once you are near enough to dive there */
-    want(2, c.target, Math.min(SETS[2].rad, reach, 180), true); want(3, c.target, Math.min(SETS[3].rad, reach), half < 160);   /* the closest detail waits its turn until you are near enough to need it */
+    want(2, c.target, Math.min(SETS[2].rad, reach, 180), true); want(3, c.target, Math.min(SETS[3].rad, reach), half < 330);   /* the closest detail waits its turn until you are near enough to need it */
     if (far && half < 400) { want(2, c.aim, Math.min(SETS[2].rad, reach * 0.8), true); if (half < 200) want(3, c.aim, Math.min(SETS[3].rad, reach * 0.8), true); }
     feed();
     let up = 0;
@@ -1188,6 +1188,7 @@ var CosmicWeb = (function () {
   $('go').onclick = () => handoff(state());
 
   /* movement: zoom goes toward the cursor and the camera orbits whatever it is looking at. Nothing moves unless the person (or the orbit) asks. */
+  const HOLD = false;   /* true: the zoom waits at about 980 and 520 million ly until the close-up detail is built. false: it never waits; detail that is still on its way shows soft and sharpens as it arrives */
   const lsMin = () => lsFor(HANDOFF_LY), lsMax = () => lsFor(FAR_LY), still = /[#&]shot=1/.test(location.hash);
   const rayAt = (x, y) => { const nx = x / canvas.clientWidth * 2 - 1, ny = 1 - y / canvas.clientHeight * 2, D = distMpc(); return add(mul(B.r, nx * TANH * W / Hh * D), mul(B.u, ny * TANH * D)); };
   /* Zooming in moves the camera along the ray under the cursor. The app rests at REST_LY: closer than that a steady pull draws the view back out, and
@@ -1200,7 +1201,7 @@ var CosmicWeb = (function () {
     else if (cam.ls + d < rest) lastPush = performance.now();   /* any push in counts */
     let next = clamp(cam.ls + d, lo, hi);
     if (d < 0) { const move = (ls) => { if (x == null) return cam.target; const D0 = distMpc(), o = B.o, f = sub(rayAt(x, y), mul(o, D0)), k = Math.pow(10, ls - cam.ls); return sub(add(add(cam.target, mul(o, D0)), mul(f, 1 - k)), mul(o, D0 * k)); };
-      for (const [cls, gate] of [[2, 150], [3, 80]]) { const g = lsHalf(gate); if (next < g && !still && held2 < 5 && !CosmicWeb.ready(cls, move(next), halfAt(next) * 1.3 + 20)) { next = Math.max(next, Math.min(cam.ls, g)); const t = performance.now(); held2 += Math.min(0.1, (t - heldAt) / 1000); heldAt = t; } }
+      for (const [cls, gate] of [[2, 150], [3, 80]]) { const g = lsHalf(gate); if (HOLD && next < g && !still && held2 < 5 && !CosmicWeb.ready(cls, move(next), halfAt(next) * 1.3 + 20)) { next = Math.max(next, Math.min(cam.ls, g)); const t = performance.now(); held2 += Math.min(0.1, (t - heldAt) / 1000); heldAt = t; } }
       if (cam.ls > lsHalf(150) + 0.03) held2 = 0;   /* never hold longer than five seconds of pushing: a slow device then sees detail arrive instead of a stuck zoom */
       const t = move(next); cam.ls = next; cam.target = t; }
     else cam.ls = next;
