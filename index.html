@@ -44,12 +44,12 @@
   #tally.on { opacity: .8; }
   #right { text-align: right; }
   #gridBox { visibility: hidden; opacity: 0; transition: opacity 1s ease, visibility 0s linear 1s; position: absolute; z-index: 3; right: var(--pad); top: max(5.5vh, env(safe-area-inset-top), calc(var(--u) * 8)); display: flex; flex-direction: column; align-items: flex-end; gap: .55em; pointer-events: none; }
-  #gridBtn, #planetBtn, #sunBtn, #moonBtn { pointer-events: auto; cursor: pointer; display: inline-flex; align-items: center; gap: .55em; padding: .34em .85em .34em .7em; border-radius: 999px; border: 1px solid rgba(214,216,224,.26); background: rgba(20,20,26,.28); color: var(--dim);
+  #gridBtn, #planetBtn, #sunBtn, #moonBtn, #dustBtn { pointer-events: auto; cursor: pointer; display: inline-flex; align-items: center; gap: .55em; padding: .34em .85em .34em .7em; border-radius: 999px; border: 1px solid rgba(214,216,224,.26); background: rgba(20,20,26,.28); color: var(--dim);
     font: inherit; font-size: max(.58rem, calc(var(--u) * 1.5)); letter-spacing: .12em; text-transform: uppercase; -webkit-tap-highlight-color: transparent; transition: color .3s, border-color .3s, background .3s; }
-  #gridBtn i, #planetBtn i, #sunBtn i, #moonBtn i { width: .62em; height: .62em; border-radius: 50%; border: 1px solid rgba(214,216,224,.55); transition: background .3s, border-color .3s, box-shadow .3s; }
-  #gridBtn[aria-pressed="true"], #planetBtn[aria-pressed="true"], #sunBtn[aria-pressed="true"], #moonBtn[aria-pressed="true"] { color: var(--ink); border-color: rgba(185,206,242,.5); }
-  #gridBtn[aria-pressed="true"] i, #planetBtn[aria-pressed="true"] i, #sunBtn[aria-pressed="true"] i, #moonBtn[aria-pressed="true"] i { background: var(--blue); border-color: var(--blue); box-shadow: 0 0 8px rgba(185,206,242,.6); }
-  #gridBtn:focus-visible, #planetBtn:focus-visible, #sunBtn:focus-visible, #moonBtn:focus-visible { outline: 1px solid var(--blue); outline-offset: 3px; }
+  #gridBtn i, #planetBtn i, #sunBtn i, #moonBtn i, #dustBtn i { width: .62em; height: .62em; border-radius: 50%; border: 1px solid rgba(214,216,224,.55); transition: background .3s, border-color .3s, box-shadow .3s; }
+  #gridBtn[aria-pressed="true"], #planetBtn[aria-pressed="true"], #sunBtn[aria-pressed="true"], #moonBtn[aria-pressed="true"], #dustBtn[aria-pressed="true"] { color: var(--ink); border-color: rgba(185,206,242,.5); }
+  #gridBtn[aria-pressed="true"] i, #planetBtn[aria-pressed="true"] i, #sunBtn[aria-pressed="true"] i, #moonBtn[aria-pressed="true"] i, #dustBtn[aria-pressed="true"] i { background: var(--blue); border-color: var(--blue); box-shadow: 0 0 8px rgba(185,206,242,.6); }
+  #gridBtn:focus-visible, #planetBtn:focus-visible, #sunBtn:focus-visible, #moonBtn:focus-visible, #dustBtn:focus-visible { outline: 1px solid var(--blue); outline-offset: 3px; }
   #gridBox.show { visibility: visible; opacity: 1; transition: opacity 1s ease; }
   #sunBtn { border-color: rgba(247,205,140,.38); }
   #sunBtn[aria-pressed="true"] { border-color: rgba(247,205,140,.7); } #sunBtn[aria-pressed="true"] i { background: #f6cf8e; border-color: #f6cf8e; box-shadow: 0 0 9px rgba(247,205,140,.75); }
@@ -85,16 +85,23 @@
   #playBtn svg { display: block; width: 14px; height: 14px; } #playBtn .st { display: none; } #playBtn.playing .pl { display: none; } #playBtn.playing .st { display: block; }
   #playBtn.playing i { animation: pbdPulse 2.4s ease-in-out infinite; } @keyframes pbdPulse { 50% { border-color: rgba(170,196,236,.25); } }
   #playBtn.off { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .6s ease, visibility 0s linear .6s; }
-  #stat { margin: .55em 0 0; display: flex; white-space: nowrap; gap: 0 .7em; color: var(--ink); opacity: .86; font-size: max(.74rem, calc(var(--u) * 2)); letter-spacing: .06em; line-height: 1.5; font-variant-numeric: tabular-nums; }
-  #stat span { white-space: nowrap; } #stat #meter { font-size: inherit; opacity: 1; letter-spacing: inherit; } #stat { align-items: baseline; } #stat #ltime { color: var(--blue); } #stat .sep { opacity: .45; }
+  #stat { margin: .55em 0 0; display: flex; white-space: nowrap; gap: 0 .7em; color: var(--ink); opacity: .86; font-size: max(.68rem, calc(var(--u) * 1.84)); font-style: italic; letter-spacing: .04em; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  #stat span { white-space: nowrap; } #stat #meter { font-size: inherit; opacity: 1; letter-spacing: inherit; } #stat { align-items: baseline; } #stat #ltime { color: var(--blue); } #stat #vtime { color: #f0d9b0; }
+  #stat > span::before { content: ''; display: inline-block; width: .26em; height: .26em; border-radius: 50%; background: var(--ink); opacity: .55; margin-right: .7em; vertical-align: .22em; }
+  #stat.two { flex-wrap: wrap; width: calc(100vw - 2 * var(--pad)); pointer-events: none; } #stat.two #vtime { flex-basis: 100%; }
   #isky { pointer-events: auto; display: inline-block; color: var(--ink); text-decoration: none; border-bottom: 1px solid rgba(214,216,224,.35); padding-bottom: 1px; opacity: .86; } #isky:hover, #isky:focus-visible { border-color: var(--ink); outline: none; }
   #track { position: relative; z-index: 3; display: block; width: min(100%, 21em); height: 30px; margin: .15em 0 -.2em -8px; padding: 0; pointer-events: auto; touch-action: none; cursor: ew-resize; opacity: .85; transition: opacity .6s ease, visibility 0s; -webkit-tap-highlight-color: transparent; text-shadow: none; }
+  #trRow { display: flex; align-items: center; gap: 10px; width: max-content; }
+  #trRow #track { flex: none; } #trRow #dustBtn { position: relative; top: 3px; flex: none; opacity: .8; transition: color .3s, border-color .3s, opacity .6s ease, visibility 0s; } #trRow #dustBtn:hover { opacity: 1; }
+  #dustBtn::after { content: ''; position: absolute; inset: -11px -8px; }
+  #trRow #track.off + #dustBtn { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .6s ease, visibility 0s linear .6s; }
   #track.off { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .6s ease, visibility 0s linear .6s; }
   #track .ln { position: absolute; left: 8px; right: 8px; top: 50%; height: 1px; margin-top: -.5px; background: linear-gradient(90deg, rgba(214,216,224,.16), rgba(214,216,224,.55)); }
   #track .ln::before, #track .ln::after { content: ''; position: absolute; top: -3px; width: 1px; height: 7px; background: rgba(214,216,224,.45); } #track .ln::before { left: 0; } #track .ln::after { right: 0; }
   #track .th { position: absolute; top: 50%; left: 0; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 10px rgba(170,196,236,.75); }
   #track:focus-visible .th { outline: 1px solid #fff; outline-offset: 3px; } #track:focus-visible { outline: none; }
   #meter { display: inline; color: var(--ink); opacity: .86; font-size: max(.82rem, calc(var(--u) * 2.3)); letter-spacing: .05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rip { position: absolute; left: 0; top: 0; z-index: 2; opacity: 0; pointer-events: none; white-space: nowrap; font-style: italic; font-size: max(.72rem, calc(var(--u) * 1.75)); letter-spacing: .04em; color: #c9d8f4; will-change: transform; transition: opacity .25s; }
   #credit { display: block; margin-top: .5em; font-size: max(.66rem, calc(var(--u) * 1.75)); opacity: .75; }
 
   /* the invisible buttons that fly between Earth and the Moon: no rings, no labels. Off screen, a small dot at the edge points the way. */
@@ -144,7 +151,7 @@
   <div id="sagan" aria-live="off"><div id="sagInner"></div></div>
   <div id="copy">
     <div id="titleRow"><h1 id="heading">Your Pale Blue Dot</h1><button id="playBtn" type="button" aria-label="Play: fly in to the Earth from Voyager 1"><i><svg class="pl" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2.2v9.6L12 7z" fill="currentColor"/></svg><svg class="st" viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1" fill="currentColor"/></svg></i></button></div>
-    <div id="stat" aria-live="off"><span id="meter">&nbsp;</span><span class="sep">&middot;</span><span id="ltime">&nbsp;</span></div>
+    <div id="stat" aria-live="off"><span id="meter">&nbsp;</span><span id="ltime">&nbsp;</span><span id="vtime">0% Light speed</span></div>
     <p id="msg" aria-live="polite"></p>
     <div id="sunNote" data-s="a"><div class="a"><b>A size comparison only: the Sun is 109 Earths wide.</b><br><span>It is shown about 60× closer than it really is, so both fit in one view.</span></div><div class="b"><b>Now at its true distance: 91 million miles, 8.2 light-minutes away.</b><br><span>Still 109 times wider than Earth, yet it fills only half a degree of sky.</span></div><div class="e"><b>One star holds all of this together.</b><br><span>Its light takes 8.2 minutes to reach us.</span></div><div class="p"><b>Pluto: 1,477 miles across, about 3.3 billion miles from the Sun.</b><br><span>Sunlight takes 5 hours to arrive, and is 1,300 times fainter than at Earth.</span></div></div>
     <p id="hint">Press play to fly in, or scroll, pinch or use the slider.<br>Drag to turn.</p>
@@ -222,7 +229,7 @@ const BEAMS = [{"s":0.652,"w":0.0125,"amps":[[35.0,23.0,19.3],[35.0,23.0,19.3],[
 'use strict';
 const MILE = 3958.8;             // Earth's radius in miles. One world unit = one Earth radius.
 const $ = (id) => document.getElementById(id);
-const canvas = $('stage'), still = $('still'), copyEl = $('copy'), footEl = $('foot'), msgEl = $('msg'), hintEl = $('hint'), meterEl = $('meter'), ltimeEl = $('ltime');
+const canvas = $('stage'), still = $('still'), copyEl = $('copy'), footEl = $('foot'), msgEl = $('msg'), hintEl = $('hint'), meterEl = $('meter'), ltimeEl = $('ltime'), vtimeEl = $('vtime');
 const btnMoon = $('toMoon'), btnEarth = $('toEarth'), btnSun = $('toSun'), btnPluto = $('toPluto');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 let REDUCED = reduce.matches; if (reduce.addEventListener) reduce.addEventListener('change', (e) => { REDUCED = e.matches; need = true; });
@@ -289,7 +296,8 @@ function hideEnjoy() { clearTimeout(enjoyT); if (!enjoyEl.classList.contains('th
 enjoyEl.addEventListener('click', (e) => { e.stopPropagation(); if (enjoyDone) return; enjoyDone = true; try { sessionStorage.setItem('pbdEnjoyed', '1'); } catch (x) {} pbdTrack('enjoyed');
   enjoyEl.classList.add('thanks'); enjoyEl.querySelector('span').textContent = 'Thank you'; clearTimeout(enjoyT); setTimeout(() => { enjoyEl.classList.remove('on'); enjoyEl.classList.remove('thanks'); }, 2200); });
 /* ---------- the distance slider: Earth at the bottom, Voyager 1 at the top, on a scale where each step up is ten times farther ---------- */
-const trTh = trackEl.querySelector('.th'); $('stat').insertAdjacentElement('afterend', trackEl); trackEl.setAttribute('aria-orientation', 'horizontal');   /* the slider sits under the distance row: left is far, right is close */
+const trTh = trackEl.querySelector('.th'); const dustBtn = document.createElement('button'); { const row = document.createElement('div'); row.id = 'trRow'; $('stat').insertAdjacentElement('afterend', row); dustBtn.id = 'dustBtn'; dustBtn.type = 'button'; dustBtn.setAttribute('aria-pressed', 'true'); dustBtn.setAttribute('aria-label', 'Show dust'); dustBtn.innerHTML = '<i></i>Dust'; row.append(trackEl, dustBtn);
+  dustBtn.addEventListener('click', () => { TRAVEL.dust = TRAVEL.dust ? 0 : 1; dustBtn.setAttribute('aria-pressed', TRAVEL.dust ? 'true' : 'false'); need = true; }); } trackEl.setAttribute('aria-orientation', 'horizontal');   /* the slider sits under the distance row: left is far, right is close */
 let trDrag = false, trLo = 0, trHi = 1, trM = 0, cancelT = 0;
 const trMode = () => (fly || plStage || cine ? 0 : focus === 'earth' ? 1 : 0);
 function trackUI() {
@@ -320,7 +328,14 @@ trackEl.addEventListener('keydown', (e) => { const d = e.key === 'ArrowUp' || e.
 
 /* ---------- words, link, tally ---------- */
 const headingEl = $('heading'); const paintTitle = (t) => { headingEl.textContent = ''; const y = document.createElement('span'); y.className = 'y'; y.textContent = t.charAt(0); headingEl.appendChild(y); headingEl.appendChild(document.createTextNode(t.slice(1))); headingEl.setAttribute('aria-label', t); headingEl.classList.toggle('long', t.length > 19); }; paintTitle(CONFIG.title); let shownTitle = CONFIG.title, titleTimer = 0;
-function fitTitle() { const h = headingEl; h.style.fontSize = ''; const left = h.getBoundingClientRect().left, pb = $('playBtn'), extra = pb && !pb.classList.contains('off') ? 62 : 0, avail = innerWidth - left - extra - Math.max(12, left * 0.6), w = h.scrollWidth;
+/* the slider runs from the title's left edge to the right edge of the play circle, and the widest row of numbers must fit above it: a touch smaller if needed, else the speed takes a second line */
+function fitRow() { const pi = playBtn.firstElementChild.getBoundingClientRect(), st = $('stat'), w = pi.right - headingEl.getBoundingClientRect().left; if (!(w > 60)) return;
+  { const bw = dustBtn.offsetWidth + 10, room = innerWidth - 2 * headingEl.getBoundingClientRect().left; trackEl.style.width = (w + 8 + bw > room ? w - bw + 8 : w + 16) + 'px'; }   /* on a phone the slider gives up a little length so the Dust switch fits beside it */ st.style.fontSize = ''; const c = st.cloneNode(true); c.classList.remove('two'); c.style.cssText = 'position:absolute;visibility:hidden;width:max-content';
+  c.children[0].textContent = '16.88 Billion miles'; c.children[1].textContent = '24 Hours 08 Minutes of light'; c.children[2].textContent = '48,888\u00d7 Light speed'; st.parentNode.appendChild(c);
+  const fs = parseFloat(getComputedStyle(c).fontSize), need = fs * Math.min(1, (w - 2) / c.getBoundingClientRect().width); c.remove(); const two = need < Math.max(10, fs * 0.9);
+  st.classList.toggle('two', two); if (!two && need < fs) st.style.fontSize = need.toFixed(2) + 'px'; }
+function fitTitle() { sizeTitle(); fitRow(); }
+function sizeTitle() { const h = headingEl; h.style.fontSize = ''; const left = h.getBoundingClientRect().left, pb = $('playBtn'), extra = pb && !pb.classList.contains('off') ? 62 : 0, avail = innerWidth - left - extra - Math.max(12, left * 0.6), w = h.scrollWidth;
   if (w > avail && w > 0) h.style.fontSize = (parseFloat(getComputedStyle(h).fontSize) * avail / w).toFixed(2) + 'px'; }
 function setTitle(t) { if (t === shownTitle) return; shownTitle = t; clearTimeout(titleTimer); if (REDUCED) { paintTitle(t); fitTitle(); return; } headingEl.style.opacity = 0; titleTimer = setTimeout(() => { paintTitle(t); fitTitle(); headingEl.style.opacity = 1; }, 420); } 
 let msgStarted = false;
@@ -347,6 +362,18 @@ function lightParts(mi) { const t = mi / LIGHT_MI, one = (n, w) => [String(n), w
   return [[String(Math.max(1, Math.round(t * 1000))), 'Milliseconds'], ['', '']]; }
 let ltKey = '';
 function setLight(mi) { const p = lightParts(mi), pad = (r, i) => (i && /^\d$/.test(r[0]) ? '0' : '') + r[0] + ' ' + r[1], key = p.filter((r) => r[0]).map(pad).join(' ') + ' of light'; if (key === ltKey) return; ltKey = key; ltimeEl.textContent = key; }
+/* how fast the visitor is travelling, against light (1x would take 24 hours from Voyager 1). Voyager's own drift, the slow sway and the last invisible crawl of a glide count as standing still. */
+let spMi = -1, spD = -1, spV = 0, spStill = 0, spAt = 0, spText = '0% Light speed';
+function speedText(c) { const p = c * 100, one = (n) => (n < 9.95 ? n.toFixed(1) : Math.round(n).toLocaleString('en-US'));
+  if (c >= 0.995) return one(c) + '\u00d7 Light speed';
+  if (p < 0.0005) return '0% Light speed';
+  return (p >= 0.995 ? one(p) : p >= 0.0995 ? p.toFixed(2) : p.toFixed(3)) + '% Light speed'; }
+function trackSpeed(mi, d, free, raw, now) {   // mi: miles to Earth; d: miles to whatever is in view; free: no flight running
+  if (raw > 0 && raw < 1 && spMi >= 0) { const step = Math.abs(free ? d - spD : mi - spMi) / raw;
+    if (step < 1e-4 * Math.max(1, free ? d : mi)) spStill += raw; else spStill = 0;
+    spV = spStill > 0.2 ? 0 : spV + (step / LIGHT_MI - spV) * (1 - Math.exp(-raw / 0.3)); } else spV = 0;
+  spMi = mi; spD = d; showSpeed(now); }
+function showSpeed(now) { if (now - spAt < 100) return; spAt = now; const t = speedText(spV); if (t !== spText) { spText = t; vtimeEl.textContent = t; } }
 const fmtMiles = (m) => (m >= 1e9 ? (m / 1e9).toFixed(2) + ' Billion' : m >= 1e6 ? (m / 1e6).toFixed(1) + ' Million' : Math.round(m).toLocaleString('en-US')) + ' miles';
 
 /* ---------- no WebGL: a still scene ---------- */
@@ -372,6 +399,37 @@ precision mediump float;
 `;
 function compile(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
   if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) + '\n' + src.split('\n').map((l, i) => (i + 1) + ': ' + l).join('\n')); return s; }
+/* ---------- travel: dust that hangs in space and streams past, and spheres of light time round the Earth ---------- */
+const TRAVEL = { dust: 1, ripples: 0, dustN: Math.min(innerWidth, innerHeight) < 600 ? 1200 : 2800, dustLight: 1.3, rippleLight: 0.62 };
+var P_MOTE, P_RIP, moteBuf, moteN = 0, trLn = null, trAt = 0, trRate = 0, trShow = 0, trPl = 1;
+const MU = 3.4;   /* the dust repeats every factor of e^3.4 (about 30) in distance, always while a speck is invisible */
+const VS_MOTE = `attribute vec4 aM; attribute vec3 aK; uniform mat3 uV; uniform vec3 uC; uniform float uL, uF, uAsp, uH, uTail, uA, uEr; uniform vec3 uMn; uniform vec2 uAn; varying vec2 vP; varying vec3 vS; varying float vA;
+vec2 pj(vec3 v) { return vec2(uF * v.x / v.z, uF * v.y / v.z) * uH * 0.5; }
+void main() { float u = mod(aM.w * 3.4 - uL, 3.4) - 2.7; vec3 q = aM.xyz * exp(u), v = (q - uC) * uV, t = (q - uC * (1.0 + uTail)) * uV; float w = -v.z, tw = max(-t.z, 0.03); v.z = w; t.z = tw;
+  gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vA = 0.0; vP = vec2(0.0); vS = vec3(0.0); if (w < 0.03) return;
+  vec2 a = pj(v), b = pj(t); float d = length(a) / uH, k = aK.z;
+  float al = smoothstep(-1.9, -0.35, u) * (1.0 - smoothstep(0.4, 0.7, u)) * smoothstep(0.03, 0.12, w) * smoothstep(0.03, 0.2, d) * (0.35 + 0.65 * k * k);
+  float bx = (a.x - a.y * 0.163) / (uH * 0.075); al *= (0.55 + 1.1 * exp(-bx * bx)) * uA * smoothstep(uEr, uEr * 1.12 + 2.0, length(a)) * smoothstep(uMn.z, uMn.z * 1.08 + 2.0, length(a - uMn.xy));   /* constant: never tied to speed (Paul, 26 Dec). Kept off the faces of the Earth and Moon */
+  float sz = 1.7;   /* Paul, 26 Dec: as small as possible. One screen pixel, near or far */ vec2 ab = a - b; float L = min(length(ab), uH * 0.3); vec2 dir = L > 0.01 ? normalize(ab) : vec2(1.0, 0.0), nr = vec2(-dir.y, dir.x);
+  float along = mix(-L - sz, sz, aK.x), ac = aK.y * sz; vec2 p = a + dir * along + nr * ac; vP = vec2(along, ac); vS = vec3(L, sz, 0.0); vA = al;
+  gl_Position = vec4(p.x / (uH * 0.5 * uAsp) + uAn.x, p.y / (uH * 0.5) + uAn.y, 0.0, 1.0); }`;
+const FS_MOTE = `varying vec2 vP; varying vec3 vS; varying float vA; void main() { float r = length(vP) / vS.y, head = exp(-r * r * 3.4) * 1.25, t = clamp(1.0 + vP.x / max(vS.x, 1.0), 0.0, 1.0), wd = 0.62, tail = vP.x < 0.0 ? t * t * exp(-vP.y * vP.y / (wd * wd)) * smoothstep(1.0, 4.0, vS.x) * 0.5 : 0.0; gl_FragColor = vec4(vec3(1.0, 0.93, 0.82) * (head + tail) * vA, 0.0); }`;
+const VS_RIP = `attribute vec2 aP; void main() { gl_Position = vec4(aP, 0.0, 1.0); }`;
+const FS_RIP = `uniform vec2 uC; uniform vec2 uR[6]; uniform float uH; void main() { float d = length(gl_FragCoord.xy - uC), s = 0.0, k; for (int i = 0; i < 6; i++) { float R = uR[i].x, a = uR[i].y; if (a < 0.002) continue; k = d - R; float w = 0.7 + 0.8 * smoothstep(0.2, 1.2, R / uH) * uH / 900.0; s += a * (exp(-k * k / (w * w)) * 0.8 + (k < 0.0 ? 0.13 * exp(k / (R * 0.05 + 2.0)) : 0.0)); } gl_FragColor = vec4(vec3(0.68, 0.79, 1.0) * s, 0.0); }`;
+const RIPS = [[3600, '1 Hour'], [600, '10 Minutes'], [60, '1 Minute'], [10, '10 Seconds'], [1, '1 Second'], [0.1, '0.1 Second']].map((r) => { const el = document.createElement('div'); el.className = 'rip'; el.textContent = r[1]; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); return { R: r[0] * LIGHT_MI / MILE + 1, el, o: 0 }; });   /* crossed exactly when the light-time readout says the same */
+function buildMotes() { let sd = 7; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647, a = []; moteN = TRAVEL.dustN; for (let i = 0; i < moteN; i++) { const z = rn() * 2 - 1, f = rn() * 6.28319, q = Math.sqrt(1 - z * z), m = [q * Math.cos(f), q * Math.sin(f), z, rn()], k = rn(); [[0, -1], [1, -1], [0, 1], [0, 1], [1, -1], [1, 1]].forEach((c) => a.push(m[0], m[1], m[2], m[3], c[0], c[1], k)); }
+  moteBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, moteBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); }
+function drawTravel(eC, erPx, mn) {
+  const dE = len(VIEW.C), ln = Math.log(dE), now = performance.now(), dt = (now - trAt) / 1000; if (trLn !== null && dt > 0 && dt < 1) trRate += ((ln - trLn) / dt - trRate) * (1 - Math.exp(-dt * 6)); else trRate = 0; trLn = ln; trAt = now; if (Math.abs(trRate) < 1e-4) trRate = 0;
+  const home = focus === 'earth' && !plStage && !cine && (!fly || fly.to === 'earth'); trShow += ((home ? 1 : 0) - trShow) * Math.min(1, dt * 3);
+  { const w = plStage || !TRAVEL.dust ? 0 : 1; if (Math.abs(w - trPl) > 0.003) { trPl += (w - trPl) * Math.min(1, dt * 4); need = true; } else trPl = w; } if (trPl > 0.004) { const A = TRAVEL.dustLight * (DPR > 1.4 ? 1 : 0.65) * trPl; if (A > 0.004) { gl.useProgram(P_MOTE.p); const u = P_MOTE.u, c = mul(VIEW.C, 1 / dE);
+    gl.uniformMatrix3fv(u('uV'), false, [VIEW.r[0], VIEW.r[1], VIEW.r[2], VIEW.u[0], VIEW.u[1], VIEW.u[2], VIEW.b[0], VIEW.b[1], VIEW.b[2]]); gl.uniform3fv(u('uC'), c); gl.uniform1f(u('uL'), ln % (MU * 64)); gl.uniform1f(u('uF'), F); gl.uniform1f(u('uAsp'), asp); gl.uniform1f(u('uH'), H); gl.uniform1f(u('uTail'), REDUCED ? 0 : clamp(Math.exp(-trRate * 0.16) - 1, -0.3, 0.5)); gl.uniform3f(u('uMn'), mn ? mn[0] : 1e5, mn ? mn[1] : 1e5, mn ? mn[2] : 1); gl.uniform1f(u('uA'), A); gl.uniform1f(u('uEr'), erPx); gl.uniform2f(u('uAn'), 2 * anchor.x - 1, 1 - 2 * anchor.y);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.bindBuffer(gl.ARRAY_BUFFER, moteBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16); gl.drawArrays(gl.TRIANGLES, 0, moteN * 6); gl.disableVertexAttribArray(1); } }
+  const nd = ndcOf(eC), cw = innerWidth, ch = innerHeight, ps = H / ch, away = smooth01((logHi() - ln) / 0.35), arr = [], deep = TRAVEL.ripples * trShow * (1 - sunVis) * away; let any = false;
+  RIPS.forEach((r) => { let a = 0, p = 0; if (nd && deep > 0.002 && dE > r.R * 1.0002) { p = F * H * 0.5 * r.R / Math.sqrt(dE * dE - r.R * r.R); a = p < 6 || p > W * 2.5 + H ? 0 : deep * smooth01((p / Math.min(H, W * 0.9) - 0.006) / (asp < 1 ? 0.16 : 0.2)); } arr.push(p, a * TRAVEL.rippleLight); if (a > 0.002) any = true;
+    let lo = 0; if (a > 0.01) { const q = p / ps, th = asp < 1 ? Math.PI / 2 : 2.75, x = (nd.x * 0.5 + 0.5) * cw + q * Math.cos(th), y = (0.5 - nd.y * 0.5) * ch + q * Math.sin(th); r.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(' + (asp < 1 ? '-50%,7px' : '-100%,0) translate(-9px,0') + ')'; lo = Math.min(1, a * 1.25) * smooth01((q / Math.min(ch, cw) - 0.06) / 0.06) * (x > 70 && y < ch - 70 ? 1 : 0); }
+    if (Math.abs(lo - r.o) > 0.004 || (lo === 0 && r.o !== 0)) { r.o = lo; r.el.style.opacity = lo.toFixed(2); } });
+  if (any) { gl.useProgram(P_RIP.p); const u = P_RIP.u; gl.uniform2f(u('uC'), (nd.x * 0.5 + 0.5) * W, (nd.y * 0.5 + 0.5) * H); gl.uniform2fv(u('uR[0]'), new Float32Array(arr)); gl.uniform1f(u('uH'), H); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); bind2(fullBuf, 2, 2); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
 function program(vs, fs, attribs) { const p = gl.createProgram(); gl.attachShader(p, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, (extDeriv ? '#extension GL_OES_standard_derivatives : enable\n' : '') + PREC + fs));
   attribs.forEach((a, i) => gl.bindAttribLocation(p, i, a)); gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
@@ -501,13 +559,13 @@ void main() { vec3 v = uV * aS.xyz; float w = -v.z; gl_Position = vec4(uF * v.x 
   float r = fract(aS.w * 7.13); gl_PointSize = (1.0 + 0.7 * step(0.9, r)) * uDpr; vA = 0.09 + 0.36 * r * r; float br = step(0.968, fract(aS.w * 13.7)); vA += br * 0.38; gl_PointSize *= 1.0 + 0.9 * br;
   vC = mix(vec3(0.78, 0.84, 1.0), vec3(1.0, 0.88, 0.78), fract(aS.w * 3.7)); }`;
 const FS_STAR = `varying vec3 vC; varying float vA; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float a = vA * (1.0 - smoothstep(0.5, 1.0, d)); gl_FragColor = vec4(vC * a, a); }`;
-const VS_DUST = `attribute vec4 aD; uniform float uTime, uDrift, uDpr, uHpx, uS; uniform vec3 uT; varying float vA; varying vec3 vC; ${CAM}
+const VS_DUST = `attribute vec4 aD; uniform float uTime, uDrift, uDpr, uHpx, uS, uK; uniform vec3 uT; varying float vA; varying vec3 vC; ${CAM}
 void main() { float sd = aD.w; vec3 vel = vec3(sin(sd * 91.7), cos(sd * 53.3), sin(sd * 37.1) * 0.6) * 0.0016;
   vec3 f = fract(aD.xyz + vel * uTime * uDrift); vec3 w3 = uT + (f - 0.5) * vec3(1.0, 0.75, 0.6) * uS;
   vec4 P = proj(w3); gl_Position = P; float ww = P.w;
   float sz = 0.6 + 1.3 * pow(fract(sd * 17.31), 2.0); gl_PointSize = sz * 1.5 * uDpr;
   vec3 e = smoothstep(0.0, 0.1, f) * (1.0 - smoothstep(0.9, 1.0, f));
-  float base = 0.05 + 0.2 * pow(fract(sd * 5.77), 2.0);
+  float base = (0.05 + 0.2 * pow(fract(sd * 5.77), 2.0)) * uK;
   vA = base * e.x * e.y * e.z * smoothstep(0.0, 0.15 * uS, ww) ;
   vC = mix(vec3(0.74, 0.8, 0.96), vec3(1.0, 0.84, 0.74), fract(sd * 3.13)); }`;
 const FS_DUST = `varying float vA; varying vec3 vC; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float a = vA * exp(-d * d * 3.2) * (1.0 - smoothstep(0.85, 1.0, d)); gl_FragColor = vec4(vC * a, a); }`;
@@ -595,7 +653,7 @@ void main(){
 
 let P_BG, P_FRONT, P_GRAIN, P_STAR, P_DUST, P_DOT, P_BODY, P_GRID, P_SUN;
 try { P_BG = program(VS_FULL, FS_BG, ['aP']); P_GRAIN = program(VS_FULL, FS_GRAIN, ['aP']); P_STAR = program(VS_STAR, FS_STAR, ['aS']); P_DUST = program(VS_DUST, FS_DUST, ['aD']);
-  P_DOT = program(VS_DOT, FS_DOT, []); P_BODY = program(VS_BODY, FS_BODY, ['aQ']); P_FRONT = program(VS_BODY, FS_FRONT, ['aQ']); P_GRID = program(VS_GRID, FS_GRID, ['aG']); P_SUN = program(VS_FULL, FS_SUN, ['aP']); }
+  P_DOT = program(VS_DOT, FS_DOT, []); P_BODY = program(VS_BODY, FS_BODY, ['aQ']); P_FRONT = program(VS_BODY, FS_FRONT, ['aQ']); P_GRID = program(VS_GRID, FS_GRID, ['aG']); P_SUN = program(VS_FULL, FS_SUN, ['aP']); P_MOTE = program(VS_MOTE, FS_MOTE, ['aM', 'aK']); P_RIP = program(VS_RIP, FS_RIP, ['aP']); buildMotes(); }
 catch (err) { console.error(err); useStill(); return; }
 
 /* ---------- buffers ---------- */
@@ -926,7 +984,7 @@ function render(Tpos, D) {
   gl.blendFunc(gl.ONE, gl.ONE);
   gl.useProgram(P_STAR.p); setCam(P_STAR); gl.uniform1f(P_STAR.u('uDpr'), DPR); gl.uniform1f(P_STAR.u('uHpx'), H); bind2(starBuf, 4, 4); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0); gl.drawArrays(gl.POINTS, 0, STAR_N);
   gl.useProgram(P_DUST.p); setCam(P_DUST); u = P_DUST.u; gl.uniform1f(u('uTime'), simT); gl.uniform1f(u('uDrift'), REDUCED ? 0 : 1); gl.uniform1f(u('uDpr'), DPR); gl.uniform1f(u('uHpx'), H);
-  gl.uniform1f(u('uS'), clamp(D * 0.9, 12, 1600)); gl.uniform3fv(u('uT'), Tpos); bind2(dustBuf, 4, 4); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0); gl.drawArrays(gl.POINTS, 0, DUST_N);
+  gl.uniform1f(u('uS'), clamp(D * 0.9, 12, 1600)); gl.uniform1f(u('uK'), 0); gl.uniform3fv(u('uT'), Tpos); bind2(dustBuf, 4, 4); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0); gl.drawArrays(gl.POINTS, 0, DUST_N);
   const sC = sunVis > 0.002 ? toView(sub(mul(SUNW, SUN_L), C)) : null;
   if (sC) drawSun(0, sC);
   // 3. Earth and Moon, far one first
@@ -941,6 +999,7 @@ function render(Tpos, D) {
   const pulse = REDUCED ? 1 : 1 + 0.025 * Math.sin(simT * 0.8);
   bodies.forEach((b) => { out[b.id] = drawBody(b.o, b.c, b.L || Lv, b.rot, b.look, b.tex); });
   bodies.forEach((b) => { const r = out[b.id]; if (r) drawDot(b.o, r.pos, r.pxR, b.id === 'earth' ? pulse : 1); });
+  { const md = out.moon && ndcOf(mC); drawTravel(eC, out.earth ? out.earth.pxR * DPR : 0, md && [(md.x + 1 - 2 * anchor.x) * W / 2, (md.y - 1 + 2 * anchor.y) * H / 2, out.moon.pxR * DPR]); }
   if (sC) drawSun(1, sC);
   const dEr = Math.max(len(C), 1.5);
   if (sunVis > 0.01) drawSys(dEr, eC, mC);
@@ -1148,7 +1207,7 @@ function frame(now) {
     { const f = Math.exp(-dt * 5); Toff = len(Toff) < 1e-6 * Math.exp(logD) ? [0, 0, 0] : mul(Toff, f); if (Toff[0] || Toff[1] || Toff[2]) moving = true; }
     T = add(camTarget(focus, simT, logD), Toff); if (plStage === 2) T = PLUTO_POS; }
   curT = T; D = Math.exp(logD); if (fly) T = T || [0, 0, 0];
-  if (!(!REDUCED || need || fly || moving || dragging || Math.abs(logDt - logD) > 1e-4 || intro < 1)) return;
+  if (!(!REDUCED || need || fly || moving || dragging || Math.abs(logDt - logD) > 1e-4 || intro < 1)) { spV = 0; showSpeed(now); return; }
   need = false;
   sunUI(dt); if (sunOn || cine) moving = true;
   if (!frozen && !document.hidden && focus === 'earth' && !fly && !cine && logD < Math.log(dMin(RE)) + 0.9) { watched += dt * 6.2831853 / CONFIG.earthDaySeconds; if (watched >= CONFIG.auroraRotations * 6.2831853 && auroraK < 1) auroraK = Math.min(1, auroraK + dt / 9); }
@@ -1160,7 +1219,7 @@ function frame(now) {
   const out = render(T, D);
   trackUI();
   if (sunLt != null) { if (!sunOn || plStage || trM !== 2) sunLt = null; else if (sysStage === 2 && !cine && sunLt >= outZ.logD - 0.9) { logDt = sunLt; scrubUntil = now + 400; sunLt = null; } else { const d = sunLt - logD; if (Math.abs(d) < 0.004) { sunScrub(sunLt); sunLt = null; } else sunScrub(logD + d * (1 - Math.exp(-dt * 6))); need = true; } }
-  const Cw = add(T, mul(B, D)), miNow = Math.max(0, (len(Cw) - 1) * MILE), txt = fmtMiles(miNow); if (txt !== lastMeter) { lastMeter = txt; meterEl.textContent = txt; setLight(miNow); }
+  const Cw = add(T, mul(B, D)), miNow = Math.max(0, (len(Cw) - 1) * MILE), txt = fmtMiles(miNow); if (txt !== lastMeter) { lastMeter = txt; meterEl.textContent = txt; setLight(miNow); } trackSpeed(miNow, D * MILE, !fly && !cine, raw, now);
   const other = (fly ? null : focus === 'earth' ? 'moon' : 'earth'), eC = toView(sub([0, 0, 0], VIEW.C)), mC = toView(sub(moonPos(simT), VIEW.C));
   const sepPx = out.moon && out.earth ? Math.hypot((out.moon.pos.x - out.earth.pos.x) * innerWidth * 0.5, (out.moon.pos.y - out.earth.pos.y) * innerHeight * 0.5) : 999;
   const noHop = !!cine; placeHop(btnMoon, mC, out.moon, !noHop && other === 'moon' && intro > 0.85 && sepPx > 14); placeHop(btnEarth, eC, out.earth, !noHop && other === 'earth');
